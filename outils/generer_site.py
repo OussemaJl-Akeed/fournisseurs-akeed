@@ -23,6 +23,9 @@ DATA = SITE / "data"
 DST_DIR = DATA / "Fournisseurs_Bornes_Multifonction"
 DST_XLSX = DATA / "Fournisseurs_Bornes_Multifonction.xlsx"
 EXCEL_IMG = SITE / "assets" / "excel"
+# demande de Khatib : TPE non bancaires (tableau Proforma)
+SRC_TPE = DESKTOP / "Proforma_TPE_non_bancaires_30-11-2026.xlsx"
+DST_TPE = DATA / "Proforma_TPE_non_bancaires.xlsx"
 PWD_FILE = SITE / "outils" / ".motdepasse"
 PBKDF2_ITER = 310000
 
@@ -60,6 +63,8 @@ def copy_data():
         shutil.copytree(SRC_DIR, DST_DIR, ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db'))
     if SRC_XLSX.exists():
         shutil.copy2(SRC_XLSX, DST_XLSX)
+    if SRC_TPE.exists():
+        shutil.copy2(SRC_TPE, DST_TPE)
 
 
 def kind(p: Path) -> str:
@@ -221,6 +226,198 @@ def extract_sheets(folders):
     return sheets
 
 
+# ----------------------------------------------------------------------------
+#  Page « Demande de Khatib : TPE non bancaires »  (tableau Proforma_TPE_non_bancaires)
+# ----------------------------------------------------------------------------
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(s or "").lower())
+    return "".join(c for c in s if not unicodedata.combining(c))
+
+
+TPE_CATS = [  # (id, titre affiché)
+    ("devis", "Devis / proforma"),
+    ("packing", "Packing list"),
+    ("brochure", "Brochure / fiche technique"),
+    ("msds", "MSDS batterie"),
+    ("un383", "UN38.3 (test batterie)"),
+    ("transport", "Certificat transport batterie (aérien / maritime)"),
+    ("certif", "Certificats paiement (EMV / PCI)"),
+    ("photo", "Photos et captures"),
+    ("video", "Vidéos"),
+]
+
+
+def _tpe_cat(f):
+    n = _norm(f["name"])
+    if f["kind"] == "image":
+        return "photo"
+    if f["kind"] == "video":
+        return "video"
+    if f["kind"] not in ("pdf", "fichier"):
+        return None
+    if "msds" in n:
+        return "msds"
+    if re.search(r"un ?38", n):
+        return "un383"
+    if re.search(r"transport (aerien|maritime)|air freight|ocean freight|\bair\b", n):
+        return "transport"
+    if re.search(r"certificat|certificate", n):
+        return "certif"
+    if re.search(r"packing|\bpl\b", n):
+        return "packing"
+    if re.search(r"devis|quotation|quote|proforma|\bpi\b", n):
+        return "devis"
+    if re.search(r"datasheet|fiche|brochure|spec|\bpb\b|catalogue|\.pdf$", n):
+        return "brochure"
+    return None
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def extract_tpe(folders):
+    """Lit le tableau Proforma_TPE_non_bancaires et rattache à chaque fournisseur ses documents."""
+    if not DST_TPE.exists():
+        return None
+    wbv = openpyxl.load_workbook(DST_TPE, data_only=True)
+    ws = wbv.worksheets[0]
+    ws2 = wbv.worksheets[1] if len(wbv.worksheets) > 1 else None
+    title = str(ws["A1"].value or "TPE non bancaires")
+    # colonnes de la feuille 1 par mot-clé d'en-tête
+    keys = [("supplier", "fournisseur"), ("contact", "contact"), ("model", "modele"), ("qty", "quantite"),
+            ("price", "prix unitaire"), ("incoterm", "incoterm"), ("total", "total"), ("doctype", "type de document"),
+            ("docdate", "date du document"), ("file", "fichier"), ("warranty", "garantie"), ("sav", "sav"),
+            ("softpos", "softpos"), ("certs", "certificats"), ("delay", "delai"), ("status", "statut"),
+            ("remarks", "remarques"), ("hs", "code sh"), ("packing", "packaging"), ("brochure", "brochure"),
+            ("battery", "batterie")]
+    col = {}
+    for c in range(1, ws.max_column + 1):
+        h = _norm(ws.cell(3, c).value)
+        for k, kw in keys:
+            if k not in col and h.startswith(kw):
+                col[k] = c
+    # feuille 2 : transport
+    t2 = {}
+    if ws2:
+        h2 = {_norm(ws2.cell(1, c).value): c for c in range(1, ws2.max_column + 1) if ws2.cell(1, c).value}
+        def c2(*kws):
+            for h, c in h2.items():
+                if all(k in h for k in kws):
+                    return c
+            return None
+        cs = dict(rank=c2("rang"), sup=c2("fournisseur"), hs=c2("code sh"), pcs=c2("pcs", "carton"), size=c2("taille"),
+                  gw=c2("poids brut", "carton"), nb=c2("nb cartons"), kg=c2("poids brut total"), vol=c2("volume"),
+                  note=c2("statut"), bat=c2("batterie"), air=c2("transport aerien"))
+        for r in range(2, ws2.max_row + 1):
+            sup = ws2.cell(r, cs["sup"]).value if cs["sup"] else None
+            if not sup:
+                continue
+            g = lambda k: (ws2.cell(r, cs[k]).value if cs.get(k) else None)
+            t2[str(sup).strip()] = {"rank": g("rank"), "hs": g("hs"), "pcs": g("pcs"), "size": g("size"), "gw": g("gw"),
+                                    "nb": g("nb"), "kg": g("kg"), "vol": g("vol"), "note": g("note"), "bat": g("bat"), "air": g("air")}
+    photo_dir = next((f for f in folders if f["folder"].lower().startswith("photos tpe")), None)
+    out = []
+    for r in range(4, ws.max_row + 1):
+        sup = ws.cell(r, col["supplier"]).value
+        if not sup or str(sup).strip().lower().startswith(("légende", "legende")):
+            break
+        v = lambda k: ws.cell(r, col[k]).value if k in col else None
+        model = str(v("model") or "")
+        price = _num(v("price"))
+        qty = _num(v("qty")) or 500
+        total = _num(v("total"))
+        if total is None and price is not None:
+            total = price * qty
+        # jeton du modèle (T2N, Q7, i9200, CS30, R330, P300, M1, V3, HSP500)
+        mt = re.match(r"\s*([A-Za-z0-9\-]+)", model)
+        token = (mt.group(1).lower() if mt else "")
+        fid = folder_for(str(sup), folders)
+        fol = next((f for f in folders if f["id"] == fid), None)
+        files = {k: [] for k, _ in TPE_CATS}
+        if fol and token:
+            def has_tok(f):
+                return token in _norm(f["name"]).replace(" ", "")
+            cand = [dict(f, cat=_tpe_cat(f)) for f in fol["files"]
+                    if not re.search(r"bancaire", _norm(f["name"])) or re.search(r"non[ -]?banc|non[ -]?financ", _norm(f["name"]))]
+            cand = [f for f in cand if f["cat"]]
+            for cat, _ in TPE_CATS:
+                lst = [f for f in cand if f["cat"] == cat]
+                tok = [f for f in lst if has_tok(f)]
+                if cat in ("devis", "packing"):
+                    lst = tok or lst          # devis/PL du fournisseur si aucun ne cite le modèle
+                else:
+                    lst = tok                 # le reste : seulement les fichiers qui citent le modèle
+                files[cat] = [{k: f[k] for k in ("name", "title", "kind", "url", "size")} for f in lst]
+        # photo principale : dossier « Photos TPE non bancaires par modèle »
+        cover = ""
+        if photo_dir and token:
+            for f in photo_dir["files"]:
+                if f["kind"] == "image" and token in _norm(f["name"]).replace(" ", ""):
+                    cover = f["url"]
+                    break
+        if not cover and files["photo"]:
+            cover = files["photo"][0]["url"]
+        sheet2 = t2.get(str(sup).strip(), {})
+        out.append({
+            "id": "tpe-" + re.sub(r"[^a-z0-9]+", "-", _norm(sup)).strip("-"),
+            "row": r,
+            "supplier": str(sup),
+            "brand": (fol["name"].split()[0] if fol else re.sub(r"\s*\(.*$", "", str(sup)).strip()),
+            "contact": str(v("contact") or ""),
+            "model": model,
+            "token": token,
+            "qty": int(qty),
+            "price": price,
+            "priceText": str(v("price") or ""),
+            "incoterm": str(v("incoterm") or ""),
+            "total": total,
+            "doctype": str(v("doctype") or ""),
+            "docdate": str(v("docdate") or ""),
+            "warranty": str(v("warranty") or ""),
+            "sav": str(v("sav") or ""),
+            "softpos": str(v("softpos") or ""),
+            "certs": str(v("certs") or ""),
+            "delay": str(v("delay") or ""),
+            "status": str(v("status") or ""),
+            "remarks": str(v("remarks") or ""),
+            "hs": str(v("hs") or ""),
+            "packing": str(v("packing") or ""),
+            "brochureText": str(v("brochure") or ""),
+            "battery": str(v("battery") or ""),
+            "t2": {k: (x if x is not None else "") for k, x in sheet2.items()},
+            "cover": cover,
+            "folder": fid,
+            "files": files,
+        })
+    # ordre : d'abord ceux qui ont un prix (du moins cher au plus cher), puis les autres
+    out.sort(key=lambda x: (x["price"] is None, x["price"] if x["price"] is not None else 0))
+    for i, x in enumerate([x for x in out if x["price"] is not None], 1):
+        x["rank"] = i
+    return {
+        "title": title,
+        "excel": "data/" + quote(DST_TPE.name),
+        "updated": __import__("datetime").datetime.fromtimestamp(SRC_TPE.stat().st_mtime if SRC_TPE.exists() else DST_TPE.stat().st_mtime).strftime("%d/%m/%Y %H:%M"),
+        "cats": TPE_CATS,
+        "suppliers": out,
+    }
+
+
+def devis_assets():
+    """Logo Paypos pour le générateur de devis (chiffrés avec les autres données du site)."""
+    d = SITE / "outils" / "devis_assets"
+    out = {}
+    for k in ("logo",):
+        f = d / (k + ".jpg")
+        if f.exists():
+            out[k] = base64.b64encode(f.read_bytes()).decode("ascii")
+    return out
+
+
 def get_password(new=False):
     """Mot de passe du site : variable AKEED_SITE_PASSWORD, sinon outils\\.motdepasse, sinon on le demande."""
     env = os.environ.get("AKEED_SITE_PASSWORD")
@@ -266,6 +463,8 @@ def main():
         "excel": "data/" + quote(DST_XLSX.name),
         "sheets": sheets,
         "folders": folders,
+        "tpe": extract_tpe(folders),
+        "devisAssets": devis_assets(),
     }
     js_dir = SITE / "assets" / "js"
     js_dir.mkdir(parents=True, exist_ok=True)

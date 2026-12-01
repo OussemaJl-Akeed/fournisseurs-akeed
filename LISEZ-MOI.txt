@@ -25,3 +25,13 @@ CONTENU DU DOSSIER
 METTRE A JOUR APRES MODIFICATION DE L'EXCEL OU DU DOSSIER
   Double-clic sur "Mettre a jour le site.bat"
   (recopie les donnees du Bureau et regenere le site).
+
+PAGE "DEMANDE DE KHATIB : TPE NON BANCAIRES"
+  Gros bouton vert sur la page d'accueil (et dans le menu a gauche, et en haut) -> #/tpe
+  Affiche, mis en forme pour le directeur : comparatif des prix, code SH / packing / poids /
+  volume / batterie, fret aerien, puis une fiche par fournisseur avec ses photos, devis, brochures,
+  MSDS, UN38.3 et l'historique des echanges.
+  Source : le tableau Bureau\Proforma_TPE_non_bancaires_30-11-2026.xlsx (recopie dans data\)
+  + les fichiers du dossier Fournisseurs_Bornes_Multifonction.
+  Pour mettre a jour : enregistrer et FERMER le tableau Proforma dans Excel, puis double-clic sur
+  "Mettre a jour le site.bat".

@@ -27,6 +27,8 @@ window.AKEED_START = function (D) {
     users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',
     dl: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>',
     play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>',
+    devis: '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+    tpe: '<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 6h6M9 10h2M13 10h2M9 13h2M13 13h2M9 16h6"/></svg>',
   };
 
   /* ---------- helpers ---------- */
@@ -85,7 +87,9 @@ window.AKEED_START = function (D) {
 
   /* ---------- sidebar ---------- */
   function buildNav() {
-    let h = `<div class="nav-label" style="padding-top:4px">Catalogue bornes</div>`;
+    let h = D.tpe ? `<a class="nav-tpe" href="#/tpe" data-r="tpe">${I.tpe}<span><small>Demande de Khatib</small>TPE non bancaires</span></a>` : "";
+    h += `<a class="nav-devis" href="#/devis" data-r="devis">${I.devis}<span><small>Paypos</small>Créer un devis (PDF)</span></a>`;
+    h += `<div class="nav-label" style="padding-top:4px">Catalogue bornes</div>`;
     h += `<a href="#/" data-r="bornes">${I.grid} Toutes les bornes</a>`;
     BCATS.forEach((c) => {
       h += `<a href="#/bornes/${c.id}" data-r="borne-${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)} <span class="count">${catItems(c).length}</span></a>`;
@@ -164,6 +168,7 @@ window.AKEED_START = function (D) {
     const vids = allFiles.filter((f) => f.kind === "video");
     currentList = [];
     view.innerHTML = `
+      ${tpeBanner()}
       <section class="hero">
         <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
         <h1>Suivi des fournisseurs — Bornes multifonction, POS &amp; imprimantes</h1>
@@ -281,6 +286,7 @@ window.AKEED_START = function (D) {
       setActive("bornes");
       crumbs([["Catalogue bornes"]]);
       view.innerHTML = `
+        ${tpeBanner()}
         <section class="hero">
           <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
           <h1>Catalogue bornes Akeed</h1>
@@ -491,6 +497,170 @@ window.AKEED_START = function (D) {
   }
   function vNotFound() { view.innerHTML = `<div class="empty">Page introuvable. <a href="#/">Retour à l'accueil</a></div>`; }
 
+  /* ---------- Demande de Khatib : TPE non bancaires ---------- */
+  const T = D.tpe;
+  const devisBanner = () => `<a class="devis-banner" href="#/devis">${I.devis}<span><b>Créer un devis Paypos</b><small>Quantités 100 / 200 / 300, prix modifiables, export PDF identique au modèle</small></span><em>Ouvrir ${I.arrow}</em></a>`;
+  const tpeBanner = () => (T ? `<a class="tpe-banner" href="#/tpe">
+      <div class="tb-ic">${I.tpe}</div>
+      <div class="tb-txt"><span class="tb-tag">Demande de Khatib</span><b>TPE non bancaires</b><small>${T.suppliers.length} fournisseurs · prix, code SH, packing, batterie, devis et documents — tout au même endroit</small></div>
+      <div class="tb-go">Ouvrir ${I.arrow}</div></a>` : "") + devisBanner();
+  const fmtN = (v, d = 2) => (v === null || v === undefined || v === "" || isNaN(+v) ? "—" : (+v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const fmtI = (v) => (v === null || v === undefined || v === "" || isNaN(+v) ? "—" : (+v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }));
+  const askLike = (s) => !s || /^(à demander|a demander|non indiqu|aucun|–|-)/i.test(String(s).trim());
+  const tpeStatus = (s) => (/prix manquant|aucun|pas de devis/i.test(s.status) ? "attente" : /re[cç]u/i.test(s.status) ? "termine" : "partiel");
+  const tpeDocs = (s) => ({ devis: s.files.devis.length, brochure: s.files.brochure.length, msds: s.files.msds.length, un383: s.files.un383.length });
+  const dchip = (ok, label) => `<span class="dchip ${ok ? "ok" : "no"}">${ok ? "✔" : "✖"} ${label}</span>`;
+  const tpeFile = (f) => {
+    const i = currentList.length;
+    if (f.kind === "image" || f.kind === "video") {
+      currentList.push({ kind: f.kind, url: f.url, title: f.title });
+      return `<a class="tdoc" href="javascript:void 0" data-media="${i}">${f.kind === "image" ? I.image : I.video}<span class="t">${esc(f.title)}</span><small>${fmtSize(f.size)}</small><span class="go">Voir</span></a>`;
+    }
+    return `<a class="tdoc" href="${f.url}" target="_blank" rel="noopener">${f.kind === "pdf" ? I.pdf : I.sheet}<span class="t">${esc(f.title)}</span><small>${fmtSize(f.size)}</small><span class="go">Ouvrir</span></a>`;
+  };
+  function tpeCard(s) {
+    const st0 = tpeStatus(s);
+    const t2 = s.t2 || {};
+    let cover = "";
+    if (s.cover) { const i = currentList.length; currentList.push({ kind: "image", url: s.cover, title: s.brand + " " + s.model }); cover = `<a class="tcover" href="javascript:void 0" data-media="${i}"><img loading="lazy" src="${s.cover}" alt="${esc(s.model)}"></a>`; }
+    else cover = `<div class="tcover"><div class="ph">${I.box}</div></div>`;
+    const fact = (k, v, cls = "") => (v && !/^[–-]$/.test(String(v).trim()) ? `<div class="tf ${cls}"><div class="k">${k}</div><div class="v">${linkify(v)}</div></div>` : "");
+    const cats = T.cats.filter(([id]) => (s.files[id] || []).length && id !== "photo");
+    const photos = (s.files.photo || []).filter((f) => f.url !== s.cover);
+    const docsHtml = cats.length
+      ? cats.map(([id, label]) => `<div class="tgroup"><h4>${label}</h4><div class="tdocs">${s.files[id].map(tpeFile).join("")}</div></div>`).join("")
+      : `<div class="tnone">Aucun document reçu pour ce modèle pour l'instant.</div>`;
+    const missing = [];
+    if (!s.files.msds.length) missing.push("MSDS");
+    if (!s.files.un383.length) missing.push("UN38.3");
+    return `<article class="card tcard" id="${s.id}">
+      <div class="thead">
+        ${cover}
+        <div class="tmain">
+          <div class="trow">${s.rank ? `<span class="rank">#${s.rank}</span>` : ""}<span class="badge s-${st0}">${esc(s.status || "—")}</span></div>
+          <h3>${esc(s.brand)}</h3>
+          <div class="tmodel">${esc(s.model)}</div>
+          <div class="tprice">${s.price != null ? `<b>${fmtN(s.price)} USD</b><span> / pièce · ${esc(s.incoterm)}</span>` : `<b class="none">Prix non reçu</b>`}</div>
+          ${s.total != null ? `<div class="ttotal">Total ${fmtI(s.qty)} pièces : <b>${fmtN(s.total, 0)} USD</b></div>` : ""}
+          <div class="dchips">${dchip(s.files.devis.length, "Devis")}${dchip(s.files.brochure.length, "Brochure")}${dchip(s.files.msds.length, "MSDS")}${dchip(s.files.un383.length, "UN38.3")}${dchip(/^\d{6}/.test(String(s.hs || "").trim()), "Code SH")}</div>
+        </div>
+      </div>
+      <div class="tbody">
+        <div class="tcol">
+          <h4>Offre &amp; garantie</h4>
+          <div class="tfacts">
+            ${fact("Document", [s.doctype, s.docdate].filter(Boolean).join(" · "))}
+            ${fact("Garantie", s.warranty)}
+            ${fact("SAV en Tunisie", s.sav)}
+            ${fact("SoftPOS", s.softpos)}
+            ${fact("Certificats", s.certs)}
+            ${fact("Délai · paiement · transport", s.delay)}
+          </div>
+        </div>
+        <div class="tcol">
+          <h4>Douane, packing &amp; batterie</h4>
+          <div class="tfacts">
+            ${fact("Code SH (douane)", s.hs, "strong")}
+            ${fact("Packing (500 pièces)", s.packing, "strong")}
+            ${fact("Batterie", s.battery, "strong")}
+            ${fact("Offre transport aérien → Tunis", t2.air)}
+          </div>
+        </div>
+      </div>
+      <div class="tdocsbox">
+        <h4>${I.pdf} Documents &amp; fichiers reçus ${missing.length ? `<span class="tmiss">manque : ${missing.join(", ")}</span>` : ""}</h4>
+        ${docsHtml}
+        ${photos.length ? `<div class="tgroup"><h4>Autres photos</h4><div class="tdocs">${photos.map(tpeFile).join("")}</div></div>` : ""}
+        ${s.files.video.length ? "" : `<div class="tnone small">Vidéo : aucune vidéo reçue pour ce modèle.</div>`}
+      </div>
+      ${s.contact ? `<div class="tcontact">${I.user}<div>${linkify(s.contact)}</div></div>` : ""}
+      ${s.remarks ? `<details class="more"><summary>Historique des échanges avec le fournisseur</summary>${timeline(s.remarks.replace(/\s\|\s/g, " "))}</details>` : ""}
+      ${s.folder ? `<a class="btn sm" href="#/fournisseur/${s.folder}">${I.folder} Dossier complet du fournisseur ${I.arrow}</a>` : ""}
+    </article>`;
+  }
+  function vTpe(jump) {
+    setActive("tpe");
+    crumbs([["Catalogue bornes", "#/"], ["Demande de Khatib · TPE non bancaires"]]);
+    currentList = [];
+    if (!T) { view.innerHTML = `<div class="empty">Les données TPE non bancaires ne sont pas encore dans le site. Lancez « Mettre a jour le site.bat ».</div>`; return; }
+    const S = T.suppliers;
+    const priced = S.filter((s) => s.price != null);
+    const cheap = priced[0], dear = priced[priced.length - 1];
+    const nFiles = S.reduce((n, s) => n + Object.values(s.files).reduce((a, l) => a + l.length, 0), 0);
+    const nBat = S.filter((s) => s.files.msds.length).length;
+    const stat = (ic, v, l, g) => `<div class="card stat"><div class="ic ${g ? "g" : ""}">${ic}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+    const bat = (s) => (s.t2 && s.t2.bat) || s.battery || "";
+    const rowPrice = (s) => `<tr data-go="${s.id}">
+        <td class="c"><b>${s.rank ? "#" + s.rank : "—"}</b></td>
+        <td><div class="tcell">${s.cover ? `<img loading="lazy" src="${s.cover}" alt="">` : `<div class="ph">${I.box}</div>`}<div><b>${esc(s.brand)}</b><div class="sm">${esc(s.model)}</div></div></div></td>
+        <td class="r">${s.price != null ? `<b class="big">${fmtN(s.price)}</b> <span class="sm">USD · ${esc(s.incoterm)}</span>` : `<span class="sm warn">Prix non reçu</span>`}</td>
+        <td class="r">${s.total != null ? `<b>${fmtN(s.total, 0)}</b> <span class="sm">USD</span>` : "—"}</td>
+        <td><div class="clip2">${esc(s.warranty || "—")}</div></td>
+        <td><div class="dchips">${dchip(s.files.devis.length, "Devis")}${dchip(s.files.brochure.length, "Brochure")}</div></td>
+        <td><span class="badge s-${tpeStatus(s)}">${esc(s.status || "—")}</span></td></tr>`;
+    const rowShip = (s) => {
+      const t = s.t2 || {};
+      const has = (x) => x !== undefined && x !== null && x !== "";
+      const hsRaw = String(t.hs || s.hs || "");
+      const hs = hsRaw.split(" (")[0].trim();
+      const hsHtml = hs ? esc(hs) + (/indicatif/i.test(hsRaw) ? '<div class="sm">indicatif, à confirmer</div>' : "") : "—";
+      const pack = has(t.pcs) ? `<b>${fmtI(t.pcs)}</b> pièces<div class="sm">${esc(t.size || "")} cm · ${fmtN(t.gw, 2)} kg</div>` : '<span class="sm">À demander</span>';
+      return `<tr data-go="${s.id}">
+        <td><b>${esc(s.brand)}</b><div class="sm">${esc(s.model.split("(")[0].trim())}</div></td>
+        <td class="mono">${hsHtml}</td>
+        <td>${pack}</td>
+        <td class="r">${has(t.nb) ? fmtI(t.nb) : "—"}</td>
+        <td class="r">${has(t.kg) ? "<b>" + fmtI(t.kg) + "</b> kg" : "—"}</td>
+        <td class="r">${has(t.vol) ? "<b>" + fmtN(t.vol, 2) + "</b> m³" : "—"}</td>
+        <td><div class="clip2">${esc(bat(s) || "À demander")}</div></td>
+        <td><div class="clip2">${esc(t.air || "—")}</div></td></tr>`;
+    };
+    view.innerHTML = `
+      <section class="hero tpe-hero">
+        <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
+        <span class="tb-tag">Demande de Khatib</span>
+        <h1>TPE non bancaires — 500 pièces</h1>
+        <p>Terminaux de paiement Android <b>non bancaires</b> : pour chaque fournisseur, le prix, le code douane (SH), le packing, la batterie (MSDS / UN38.3), la garantie et tous les documents. Cliquez sur une ligne pour aller à la fiche complète.</p>
+        <div class="actions">
+          <a class="btn" href="${T.excel}" download>${I.dl} Télécharger le tableau Excel</a>
+          <a class="btn" href="#/tpe/tpe-prix">${I.list} 1 · Prix</a>
+          <a class="btn" href="#/tpe/tpe-transport">${I.box} 2 · Douane &amp; batterie</a>
+          <a class="btn" href="#/tpe/tpe-fiches">${I.users} 3 · Fiches fournisseurs</a>
+          <a class="btn" href="#/devis">${I.devis} Créer un devis Paypos</a>
+        </div>
+      </section>
+      <div class="stats">
+        ${stat(I.users, S.length, "Fournisseurs consultés")}
+        ${stat(I.list, priced.length, "Prix reçus", 1)}
+        ${cheap ? stat(I.flag, fmtN(cheap.price) + " USD", "Moins cher : " + esc(cheap.brand + " " + cheap.model.split("(")[0].trim())) : ""}
+        ${dear ? stat(I.flag, fmtN(dear.price) + " USD", "Plus cher : " + esc(dear.brand + " " + dear.model.split("(")[0].trim()), 1) : ""}
+        ${stat(I.pdf, nFiles, "Fichiers reçus")}
+        ${stat(I.box, nBat + " / " + S.length, "MSDS batterie reçus", 1)}
+      </div>
+      <div class="tnote">Prix en USD, par pièce, pour 500 TPE non bancaires. Les conditions de livraison (EXW / FOB) sont différentes : le transport n'est pas inclus, sauf mention. Aucune commande n'est passée : ces documents servent uniquement à comparer.</div>
+
+      <div id="tpe-prix"></div>${section("1 · Comparatif des prix", priced.length + " prix")}
+      <div class="card tbl-wrap"><table class="tbl ttbl"><thead><tr><th>Rang</th><th>TPE</th><th class="r">Prix / pièce</th><th class="r">Total 500</th><th>Garantie</th><th>Documents</th><th>Statut</th></tr></thead><tbody>${S.map(rowPrice).join("")}</tbody></table></div>
+
+      <div id="tpe-transport"></div>${section("2 · Douane, packing &amp; batterie", S.length + " fournisseurs")}
+      <div class="card tbl-wrap"><table class="tbl ttbl"><thead><tr><th>TPE</th><th>Code SH (douane)</th><th>Un carton</th><th class="r">Cartons</th><th class="r">Poids total</th><th class="r">Volume</th><th>Batterie</th><th>Offre fret aérien → Tunis</th></tr></thead><tbody>${S.map(rowShip).join("")}</tbody></table></div>
+      <div class="tnote">Poids et volume calculés pour 500 pièces. « À demander » = information pas encore reçue du fournisseur.</div>
+
+      <div id="tpe-fiches"></div>${section("3 · Fiche complète de chaque fournisseur", S.length)}
+      <div class="tchips">${S.map((s) => `<a class="filter" href="#/tpe/${s.id}">${esc(s.brand)} <span class="n">${esc(s.model.split("(")[0].trim())}</span></a>`).join("")}</div>
+      <div class="tcards">${S.map(tpeCard).join("")}</div>`;
+    view.querySelectorAll("[data-go]").forEach((tr) => (tr.onclick = () => { const el = document.getElementById(tr.dataset.go); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    if (jump) setTimeout(() => { const el = document.getElementById(jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+  }
+
+  function vDevis() {
+    setActive("devis");
+    crumbs([["Catalogue bornes", "#/"], ["Créer un devis Paypos"]]);
+    currentList = [];
+    if (!window.AKEED_DEVIS) { view.innerHTML = `<div class="empty">Module devis introuvable (assets/js/devis.js).</div>`; return; }
+    window.AKEED_DEVIS.render(view, D.devisAssets, { dl: I.dl });
+  }
+
   /* ---------- router ---------- */
   function route() {
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
@@ -504,6 +674,8 @@ window.AKEED_START = function (D) {
     else if (p[0] === "recherche") vSearch(p.slice(1).join("/"));
     else if (p[0] === "tableau") vHome();
     else if (p[0] === "bornes") vBornes(p[1], p[2]);
+    else if (p[0] === "tpe") vTpe(p[1]);
+    else if (p[0] === "devis") vDevis();
     else vBornes();
     if (p[0] !== "recherche") { $("#search").value = ""; }
     window.scrollTo(0, 0);
@@ -558,6 +730,8 @@ window.AKEED_START = function (D) {
   $("#scrim").onclick = () => { $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("open"); };
 
   $("#excelLink").href = D.excel;
+  { const db = $("#devisTop"); if (db) { db.hidden = false; db.innerHTML = I.devis + "<span>Devis</span>"; } }
+  if (D.tpe) { const tb = $("#tpeTop"); if (tb) { tb.hidden = false; tb.innerHTML = I.tpe + "<span>TPE non bancaires</span>"; } }
   $("#year").textContent = new Date().getFullYear();
   $("#gen").textContent = "Données mises à jour le " + D.generated;
   buildNav();
