@@ -509,3 +509,13 @@ body.locked .app,body.locked .modal{display:none}
 .dv-prev iframe{width:100%;height:calc(100vh - 150px);min-height:560px;border:0;background:#525659;display:block}
 @media (max-width:1250px){.dv-grid{grid-template-columns:1fr}.dv-prev{position:static}.dv-prev iframe{height:80vh}}
 @media (max-width:600px){.dv-r{grid-template-columns:1fr 1fr}.dv-r .amt{grid-column:1/3}.dv-row3{grid-template-columns:1fr}.devis-banner{flex-wrap:wrap}.devis-banner em{width:100%;justify-content:center}}
+
+/* fournisseur : marque, société, site web */
+.supinfo{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12.5px;line-height:1.35;margin:0 0 4px}
+.supinfo b{color:var(--ink);font-size:13px;letter-spacing:.01em}
+.supinfo span{color:var(--muted)}
+.supinfo a,.supinfo small{display:inline-flex;align-items:center;gap:4px;color:var(--accent,#1a73e8);font-weight:600;text-decoration:none}
+.supinfo a svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.supinfo a:hover{text-decoration:underline}
+.supinfo em{color:var(--muted);font-style:normal;font-size:12px}
+.detail-info .supinfo{font-size:14px;margin:6px 0 2px}

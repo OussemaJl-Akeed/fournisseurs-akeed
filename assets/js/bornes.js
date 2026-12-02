@@ -16,6 +16,47 @@
  * Un même modèle peut apparaître dans plusieurs catégories.
  * ------------------------------------------------------------------ */
 window.BORNES = {
+  // Site web officiel de chaque fournisseur (affiché sur chaque produit).
+  // "m" = morceau du nom du fournisseur dans l'Excel (expression régulière, sans tenir compte des majuscules).
+  // Fournisseurs Alibaba sans site propre : le lien du produit Alibaba est utilisé à la place.
+  suppliers: [
+    { m: "chuangli", brand: "Chuangli", site: "www.szcreately.com" },
+    { m: "hongzhou", brand: "Hongzhou Smart", site: "www.hongzhougroup.com" },
+    { m: "lcdkiosk", brand: "LCDKIOSK", site: "www.lcdkiosk.com" },
+    { m: "seelinkin", brand: "Seelinkin", site: "www.seelinkin.com" },
+    { m: "touchwo", brand: "TouchWo", site: "www.touchwo.com" },
+    { m: "diversity", brand: "Diversity Kiosk", site: "www.diversitykiosk.com" },
+    { m: "huachen|hcctg", brand: "HCCTG", site: "www.szhcct.com" },
+    { m: "urovo", brand: "Urovo", site: "en.urovo.com" },
+    { m: "telpo", brand: "Telpo", site: "www.telpo.com.cn" },
+    { m: "ciontek", brand: "Ciontek", site: "www.ciontek.com" },
+    { m: "xinguodu|nexgo", brand: "Nexgo", site: "www.nexgoglobal.com" },
+    { m: "sunmi", brand: "Sunmi", site: "www.sunmi.com/en/" },
+    { m: "centerm", brand: "Centerm", site: "pos.centerm.com" },
+    { m: "topwise", brand: "Topwise", site: "www.topwisesz.com" },
+    { m: "rongta", brand: "Rongta", site: "www.rongtatech.com" },
+    { m: "xprinter", brand: "Xprinter", site: "www.xprintertech.com" },
+    { m: "hprt|hanin", brand: "HPRT", site: "www.hprt.com" },
+    { m: "zhaohe|westar", brand: "WestarPOS", site: "westarpos.com" },
+    { m: "wiseasy", brand: "Wiseasy", site: "www.wiseasy.com" },
+    { m: "newland", brand: "Newland", site: "www.newlandnpt.com" },
+    { m: "vanstone", brand: "Vanstone", site: "www.vanstone.com.cn/en" },
+    { m: "castles", brand: "Castles", site: "www.castlestech.com" },
+    { m: "landi", brand: "Landi", site: "www.landiglobal.com" },
+    { m: "morefun", brand: "Morefun", site: "www.morefun-et.com" },
+    { m: "tcang", brand: "Tcang", site: "www.tcang.net" },
+    { m: "lean kiosk", brand: "LKS (Lean Kiosk)", site: "www.lkskiosk.com" },
+    { m: "jieyang", brand: "Jieyang", site: "www.kiosksfactory.com" },
+    { m: "xingtongda", brand: "XTD", site: "www.sz-xtd.com" },
+    { m: "advanced kiosks", brand: "Advanced Kiosks", site: "www.advancedkiosks.com" },
+    { m: "dynatouch", brand: "DynaTouch", site: "www.dynatouch.com" },
+    { m: "kiosk information", brand: "KIOSK Information Systems", site: "www.kiosk.com" },
+    { m: "quotepro", brand: "QuotePro", site: "www.quotepro.com" },
+    // pas de site officiel trouvé : boutique de la marketplace ("shop")
+    { m: "snbc|beiyang", brand: "SNBC", shop: "snbc.en.alibaba.com", shopLabel: "Boutique Alibaba" },
+    { m: "xishida", brand: "Xishida", shop: "m.made-in-china.com/company-gzxishida/", shopLabel: "Fiche Made-in-China" },
+    { m: "usingwin", brand: "Usingwin", shop: "usingwin.en.alibaba.com", shopLabel: "Boutique Alibaba" },
+  ],
   categories: [
     {
       id: "multifonction",
@@ -188,6 +229,39 @@ window.BORNES = {
             "f3-r67", // Castles S1U2
             "f3-r69", // Landi C20 / M20
             "f3-r71", // Morefun MF919
+          ],
+        },
+      ],
+    },
+    // ---- TPE (affichés dans le menu « TPE », pas dans la liste des bornes) ----
+    {
+      id: "tpe-bancaire",
+      tpe: true,
+      num: "TPE",
+      title: "TPE bancaires",
+      desc: "Terminaux de paiement Android bancaires (EMV L1 & L2) : 1000 pièces demandées.",
+      features: ["EMV L1 & L2", "Android", "NFC", "Imprimante thermique", "1000 pcs"],
+      variants: [
+        {
+          id: "bancaire",
+          title: "TPE Android bancaires",
+          prices: ["Prix pour la quantit", "Prix unitaire"],
+          novideo: true,
+          items: [
+            "f3-r3",  // Telpo P9
+            "f3-r4",  // Telpo P8
+            "f3-r7",  // Ciontek CS50
+            "f3-r8",  // Ciontek CS10
+            "f3-r12", // Nexgo N92
+            "f3-r13", // Nexgo N86 Pro
+            "f3-r18", // Sunmi P3H
+            "f3-r22", // Centerm CTA K10
+            "f3-r23", // Centerm K9
+            "f3-r28", // Topwise T6 Pro
+            "f3-r29", // Topwise T6D
+            "f2-r3",  // HCCTG EMV PCI 6"
+            "f2-r4",  // HCCTG 58 mm
+            "f2-r13", // Urovo i9200
           ],
         },
       ],

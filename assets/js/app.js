@@ -61,7 +61,23 @@ window.AKEED_START = function (D) {
       it.firstPrice = (it.fields.find((f) => /prix/i.test(f.label) && !/^(en attente|à demander|pas de prix|non indiqué)/i.test(f.value)) || it.fields.find((f) => /prix/i.test(f.label)) || {});
     });
   });
-  const BCATS = ((window.BORNES && window.BORNES.categories) || []).map((c) => Object.assign({ variants: [] }, c));
+  const ALLCATS = ((window.BORNES && window.BORNES.categories) || []).map((c) => Object.assign({ variants: [] }, c));
+  /* fournisseur d'un produit : marque, société (nom Excel) et site web */
+  const SUPS = ((window.BORNES && window.BORNES.suppliers) || []).map((s) => Object.assign({ re: new RegExp(s.m, "i") }, s));
+  function supInfo(it) {
+    const s = SUPS.find((x) => x.re.test(it.supplier));
+    const company = String(it.supplier || "").replace(/\s*\((?:site|https?)[^)]*\)\s*$/i, "").trim();
+    const url = s && s.site ? "https://" + s.site : s && s.shop ? "https://" + s.shop : it.link || "";
+    const label = s && s.site ? s.site.replace(/\/$/, "") : s && s.shop ? s.shopLabel || "Boutique" : it.link ? "Fiche Alibaba" : "";
+    return { brand: s ? s.brand : "", company, url, label };
+  }
+  function supBlock(it, noLink) {
+    const i = supInfo(it);
+    if (noLink) return `<div class="supinfo">${i.brand ? `<b>${esc(i.brand)}</b>` : ""}<span>${esc(i.company)}</span>${i.label ? `<small>${esc(i.label)}</small>` : ""}</div>`;
+    return `<div class="supinfo">${i.brand ? `<b>${esc(i.brand)}</b>` : ""}<span>${esc(i.company)}</span>${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${I.link} ${esc(i.label)}</a>` : `<em>site non indiqué</em>`}</div>`;
+  }
+  const BCATS = ALLCATS.filter((c) => !c.tpe);   // familles de bornes / accessoires
+  const TCATS = ALLCATS.filter((c) => c.tpe);    // TPE bancaires
   const allFiles = D.folders.flatMap((f) => f.files.map((x) => Object.assign({ folder: f }, x)));
 
   function mediaFor(it) {
@@ -89,7 +105,10 @@ window.AKEED_START = function (D) {
   function buildNav() {
     let h = D.tpe ? `<a class="nav-tpe" href="#/tpe" data-r="tpe">${I.tpe}<span><small>Demande de Khatib</small>TPE non bancaires</span></a>` : "";
     h += `<a class="nav-devis" href="#/devis" data-r="devis">${I.devis}<span><small>Paypos</small>Créer un devis (PDF)</span></a>`;
-    h += `<div class="nav-label" style="padding-top:4px">Catalogue bornes &amp; périphériques</div>`;
+    h += `<div class="nav-label" style="padding-top:4px">TPE (terminaux de paiement)</div>`;
+    TCATS.forEach((c) => { h += `<a href="#/bornes/${c.id}" data-r="borne-${c.id}">${I.tpe} ${esc(c.title)} <span class="count">${catItems(c).length}</span></a>`; });
+    if (D.tpe) h += `<a href="#/tpe" data-r="tpe-list">${I.tpe} TPE non bancaires <span class="count">${D.tpe.suppliers.length}</span></a>`;
+    h += `<div class="nav-label">Catalogue bornes &amp; périphériques</div>`;
     h += `<a href="#/" data-r="bornes">${I.grid} Tout le catalogue</a>`;
     BCATS.forEach((c) => {
       h += `<a href="#/bornes/${c.id}" data-r="borne-${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)} <span class="count">${catItems(c).length}</span></a>`;
@@ -122,7 +141,7 @@ window.AKEED_START = function (D) {
     return `<a class="card acard ${it.ecarte ? "ecarte" : ""}" href="#/article/${it.id}">
       <div class="media">${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : `<div class="ph">${I.box}</div>`}${badge(it)}<span class="rowno">L${it.row}</span></div>
       <div class="body">
-        <div class="sup">${esc(it.supplier)}</div>
+        ${supBlock(it, true)}
         <h3>${esc(shortProduct(it.product) || it.category)}</h3>
         <div class="cat">${esc(it.category)}</div>
         ${it.firstPrice.value ? `<div class="price"><b>${esc(it.firstPrice.label)} :</b> ${esc(it.firstPrice.value)}</div>` : ""}
@@ -249,7 +268,7 @@ window.AKEED_START = function (D) {
     return `<div class="card bcard ${it.ecarte ? "ecarte" : ""}">
       <div class="bmedia-wrap">${media}${badge(it)}${thumb}</div>
       <div class="body">
-        <div class="sup">${esc(it.supplier)}</div>
+        ${supBlock(it)}
         <h3>${esc(shortProduct(it.product) || it.category)}</h3>
         <div class="bprices">${prices.length ? prices.map((p) => `<div class="bp ${pending(p.value) ? "pend" : ""}"><span>${esc(priceLabel(p.label))}</span><b>${linkify(p.value)}</b></div>`).join("") : `<div class="bp pend"><span>Prix</span><b>Non renseigné</b></div>`}</div>
         <div class="bfoot">
@@ -291,7 +310,7 @@ window.AKEED_START = function (D) {
           <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
           <h1>Catalogue bornes Akeed</h1>
           <p>Les ${BCATS.length} familles (bornes, caisses automatiques, cash deposit, accessoires et périphériques) : modèle, vidéo et prix de chaque fournisseur.</p>
-          <div class="actions">${BCATS.map((c) => `<a class="btn" href="#/bornes/${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)}</a>`).join("")}</div>
+          <div class="actions">${TCATS.map((c) => `<a class="btn primary" href="#/bornes/${c.id}">${I.tpe} ${esc(c.title)}</a>`).join("")}${D.tpe ? `<a class="btn primary" href="#/tpe">${I.tpe} TPE non bancaires</a>` : ""}${BCATS.map((c) => `<a class="btn" href="#/bornes/${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)}</a>`).join("")}</div>
         </section>
         <div class="btiles">${BCATS.map((c) => {
           const its = catItems(c).filter((i) => !i.ecarte);
@@ -306,7 +325,7 @@ window.AKEED_START = function (D) {
         ${BCATS.map((c) => `<div class="bcat">${catHead(c, true)}${c.variants.map((v) => variantBlock(c, v, true)).join("")}</div>`).join("")}`;
       return;
     }
-    const c = BCATS.find((x) => x.id === cid);
+    const c = ALLCATS.find((x) => x.id === cid);
     if (!c) return vNotFound();
     const v = vid && c.variants.find((x) => x.id === vid);
     setActive(v ? `bv-${c.id}-${v.id}` : "borne-" + c.id, "b-" + c.id);
@@ -396,6 +415,9 @@ window.AKEED_START = function (D) {
     const siblings = s.items.filter((x) => x.supplier === it.supplier && x.id !== it.id);
     const idx = s.items.indexOf(it);
     const prev = s.items[idx - 1], next = s.items[idx + 1];
+    const isVis = (x) => x.kind === "video" || x.kind === "image";
+    const visual = it.media.own.filter(isVis).sort((a, b) => (b.kind === "video") - (a.kind === "video")); // vidéos d'abord
+    const docsOwn = it.media.own.filter((x) => !isVis(x));
     const photoIdx = it.cover ? 0 : -1;
     if (it.cover) currentList.push({ kind: "image", url: it.cover, title: shortProduct(it.product) });
     view.innerHTML = `
@@ -403,7 +425,7 @@ window.AKEED_START = function (D) {
         <div class="card detail-photo" ${photoIdx === 0 ? 'data-media="0"' : ""}>${it.cover ? `<img src="${it.cover}" alt="">` : `<div class="ph">${I.box}</div>`}</div>
         <div class="card detail-info">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${badge(it)}<span class="chip">${esc(s.title)} · ligne ${it.row}</span><span class="chip">${esc(groupTitle(s.groupsById[it.group].title))}</span></div>
-          <div class="sup ${it.ecarte ? "strike" : ""}">${esc(it.supplier)}</div>
+          <div class="${it.ecarte ? "strike" : ""}">${supBlock(it)}</div>
           <h1>${esc(shortProduct(it.product) || it.category)}</h1>
           <div class="cat">${esc(it.category)}</div>
           ${it.contact ? `<div class="contact">${I.user}<div>${linkify(it.contact)}</div></div>` : ""}
@@ -415,11 +437,12 @@ window.AKEED_START = function (D) {
           </div>
         </div>
       </div>
+      ${visual.length ? section(it.media.all ? "Photos &amp; vidéos du fournisseur" : "Photos &amp; vidéos du produit", visual.length) + gallery(visual) : ""}
       ${prices.length ? section("Prix", prices.length) + `<div class="kv">${prices.map((x) => `<div class="card item price"><div class="k">${esc(x.label)}</div><div class="v">${linkify(x.value)}</div></div>`).join("")}</div>` : ""}
       ${others.length ? section("Garantie &amp; informations", others.length) + `<div class="kv">${others.map((x) => `<div class="card item"><div class="k">${esc(x.label)}</div><div class="v">${linkify(x.value)}</div></div>`).join("")}</div>` : ""}
       ${it.specs ? section("Caractéristiques techniques") + `<div class="card">${parseSpecs(it.specs)}</div>` : ""}
       ${it.docs ? section("Documents reçus") + `<div class="card" style="padding:14px 18px">${linkify(it.docs)}</div>` : ""}
-      ${it.media.own.length ? section(it.media.all ? "Photos, vidéos &amp; documents du fournisseur" : "Photos, vidéos &amp; documents de l'article", it.media.own.length) + gallery(it.media.own) : ""}
+      ${docsOwn.length ? section(it.media.all ? "Documents &amp; messages du fournisseur" : "Documents &amp; messages de l'article", docsOwn.length) + gallery(docsOwn) : ""}
       ${it.media.other.length ? `<details class="more"><summary>Autres fichiers du fournisseur (${it.media.other.length})</summary>${gallery(it.media.other)}</details>` : ""}
       ${it.remarks ? section("Historique des échanges") + timeline(it.remarks) : ""}
       ${siblings.length ? section("Autres articles du même fournisseur", siblings.length) + `<div class="cards">${siblings.map(articleCard).join("")}</div>` : ""}
