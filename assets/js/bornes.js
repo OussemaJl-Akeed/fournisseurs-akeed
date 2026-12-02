@@ -18,7 +18,7 @@
 window.BORNES = {
   // Site web officiel de chaque fournisseur (affiché sur chaque produit).
   // "m" = morceau du nom du fournisseur dans l'Excel (expression régulière, sans tenir compte des majuscules).
-  // Fournisseurs Alibaba sans site propre : le lien du produit Alibaba est utilisé à la place.
+  // Uniquement des sites officiels (pas de liens Alibaba).
   suppliers: [
     { m: "chuangli", brand: "Chuangli", site: "www.szcreately.com" },
     { m: "hongzhou", brand: "Hongzhou Smart", site: "www.hongzhougroup.com" },
@@ -52,10 +52,10 @@ window.BORNES = {
     { m: "dynatouch", brand: "DynaTouch", site: "www.dynatouch.com" },
     { m: "kiosk information", brand: "KIOSK Information Systems", site: "www.kiosk.com" },
     { m: "quotepro", brand: "QuotePro", site: "www.quotepro.com" },
-    // pas de site officiel trouvé : boutique de la marketplace ("shop")
-    { m: "snbc|beiyang", brand: "SNBC", shop: "snbc.en.alibaba.com", shopLabel: "Boutique Alibaba" },
-    { m: "xishida", brand: "Xishida", shop: "m.made-in-china.com/company-gzxishida/", shopLabel: "Fiche Made-in-China" },
-    { m: "usingwin", brand: "Usingwin", shop: "usingwin.en.alibaba.com", shopLabel: "Boutique Alibaba" },
+    // "check: true" = site trouvé sur Internet mais pas confirmé par le fournisseur (affiché « à confirmer »)
+    { m: "snbc|beiyang", brand: "SNBC", site: "www.snbc.cn", check: true },
+    { m: "hongjiali", brand: "Hongjiali", site: "www.hjlkiosks.com", check: true },
+    // Sans site officiel trouvé (le site s'affichera « non indiqué ») : Poling, Blu-Ray, Xishida, Itouch, Usingwin
   ],
   categories: [
     {

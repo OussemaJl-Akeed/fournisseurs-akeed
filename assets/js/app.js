@@ -67,8 +67,8 @@ window.AKEED_START = function (D) {
   function supInfo(it) {
     const s = SUPS.find((x) => x.re.test(it.supplier));
     const company = String(it.supplier || "").replace(/\s*\((?:site|https?)[^)]*\)\s*$/i, "").trim();
-    const url = s && s.site ? "https://" + s.site : s && s.shop ? "https://" + s.shop : it.link || "";
-    const label = s && s.site ? s.site.replace(/\/$/, "") : s && s.shop ? s.shopLabel || "Boutique" : it.link ? "Fiche Alibaba" : "";
+    const url = s && s.site ? "https://" + s.site : "";   // site officiel uniquement (jamais de lien Alibaba)
+    const label = s && s.site ? s.site.replace(/\/$/, "") + (s.check ? " (à confirmer)" : "") : "";
     return { brand: s ? s.brand : "", company, url, label };
   }
   function supBlock(it, noLink) {
