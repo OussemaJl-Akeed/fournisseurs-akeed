@@ -89,8 +89,8 @@ window.AKEED_START = function (D) {
   function buildNav() {
     let h = D.tpe ? `<a class="nav-tpe" href="#/tpe" data-r="tpe">${I.tpe}<span><small>Demande de Khatib</small>TPE non bancaires</span></a>` : "";
     h += `<a class="nav-devis" href="#/devis" data-r="devis">${I.devis}<span><small>Paypos</small>Créer un devis (PDF)</span></a>`;
-    h += `<div class="nav-label" style="padding-top:4px">Catalogue bornes</div>`;
-    h += `<a href="#/" data-r="bornes">${I.grid} Toutes les bornes</a>`;
+    h += `<div class="nav-label" style="padding-top:4px">Catalogue bornes &amp; périphériques</div>`;
+    h += `<a href="#/" data-r="bornes">${I.grid} Tout le catalogue</a>`;
     BCATS.forEach((c) => {
       h += `<a href="#/bornes/${c.id}" data-r="borne-${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)} <span class="count">${catItems(c).length}</span></a>`;
       if (c.variants.length > 1) h += `<div class="sub" data-sub="b-${c.id}">` + c.variants.map((v) => `<a href="#/bornes/${c.id}/${v.id}" data-r="bv-${c.id}-${v.id}">${esc(v.title)}</a>`).join("") + `</div>`;
@@ -242,8 +242,8 @@ window.AKEED_START = function (D) {
     } else if (it.cover) {
       const i = currentList.length;
       currentList.push({ kind: "image", url: it.cover, title: shortProduct(it.product) });
-      media = `<a class="bmedia img" href="javascript:void 0" data-media="${i}"><img loading="lazy" src="${it.cover}" alt=""><span class="tag-kind nov">Pas de vidéo</span></a>`;
-    } else media = `<div class="bmedia img"><div class="ph">${I.box}</div><span class="tag-kind nov">Pas de vidéo</span></div>`;
+      media = `<a class="bmedia img" href="javascript:void 0" data-media="${i}">${v && v.novideo ? `<img loading="lazy" src="${it.cover}" alt="">` : `<img loading="lazy" src="${it.cover}" alt=""><span class="tag-kind nov">Pas de vidéo</span>`}</a>`;
+    } else media = `<div class="bmedia img"><div class="ph">${I.box}</div>${v && v.novideo ? "" : `<span class="tag-kind nov">Pas de vidéo</span>`}</div>`;
     const prices = bPrices(it, v);
     const thumb = vids.length && it.cover ? `<img class="bthumb" src="${it.cover}" alt="" loading="lazy">` : "";
     return `<div class="card bcard ${it.ecarte ? "ecarte" : ""}">
@@ -290,7 +290,7 @@ window.AKEED_START = function (D) {
         <section class="hero">
           <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
           <h1>Catalogue bornes Akeed</h1>
-          <p>Les 3 familles de bornes : modèle, vidéo et prix de chaque fournisseur.</p>
+          <p>Les ${BCATS.length} familles (bornes, caisses automatiques, cash deposit, accessoires et périphériques) : modèle, vidéo et prix de chaque fournisseur.</p>
           <div class="actions">${BCATS.map((c) => `<a class="btn" href="#/bornes/${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)}</a>`).join("")}</div>
         </section>
         <div class="btiles">${BCATS.map((c) => {

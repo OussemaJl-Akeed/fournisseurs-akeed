@@ -5,11 +5,15 @@
  * Pour ajouter / enlever un modèle d'une catégorie : ajouter / enlever son
  * identifiant dans la liste "items". L'identifiant = feuille + ligne Excel :
  *   "f1-r5"  = feuille 1 (Bornes multifonction), ligne 5
- *   "f3-r10" = feuille 3, ligne 10
+ *   "f3-r10" = feuille 3 (POS - Autres fournisseurs), ligne 10
  * (on le voit aussi dans l'adresse de la page de l'article : #/article/f1-r5)
+ * ATTENTION : si des lignes sont ajoutées / déplacées dans l'Excel, les numéros
+ * changent : vérifier alors cette liste.
  *
  * "prices" = colonnes de prix de l'Excel à afficher (un morceau du titre suffit).
  * "video"  = (optionnel) nom exact d'une vidéo du dossier fournisseur à mettre en avant.
+ * "novideo" = true : ne pas afficher l'étiquette « Pas de vidéo » (imprimantes, accessoires).
+ * Un même modèle peut apparaître dans plusieurs catégories.
  * ------------------------------------------------------------------ */
 window.BORNES = {
   categories: [
@@ -26,16 +30,16 @@ window.BORNES = {
           desc: "Billets + pièces + rendu monnaie + imprimante ticket + lecteur QR.",
           prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10"],
           items: [
-            "f1-r17", // LKS
-            "f1-r5",  // Chuangli CRT401
-            "f1-r3",  // Xishida Cashlogy
-            "f1-r4",  // Xishida indoor
-            "f1-r12", // Huitong 19"
-            "f1-r18", // Seelinkin
-            "f1-r15", // Hongzhou Smart
-            "f1-r2",  // Hongjiali (écarté)
+            "f1-r11", // LKS
+            "f1-r2",  // Chuangli CRT401
+            "f1-r19", // Xishida Cashlogy
+            "f1-r20", // Xishida indoor
+            "f1-r12", // Seelinkin
+            "f1-r9",  // Hongzhou Smart
+            "f1-r13", // TouchWo
+            "f1-r18", // Hongjiali (pas de réponse)
           ],
-          video: { "f1-r18": "Seelinkin - video borne rendu monnaie billets (20-11).mp4" },
+          video: { "f1-r12": "Seelinkin - video borne rendu monnaie billets (20-11).mp4" },
         },
         {
           id: "combine",
@@ -44,10 +48,9 @@ window.BORNES = {
           features: ["Combiné téléphonique"],
           prices: ["Prix AVEC combiné", "si on achète 1", "si on achète 10"],
           items: [
-            "f1-r17", // LKS
-            "f1-r5",  // Chuangli CRT401 (combiné inclus)
-            "f1-r12", // Huitong (handset dans l'annonce)
-            "f1-r16", // LCDKIOSK (écarté : pas de module cash)
+            "f1-r11", // LKS
+            "f1-r2",  // Chuangli CRT401 (combiné inclus)
+            "f1-r10", // LCDKIOSK (écarté : pas de module cash)
           ],
         },
       ],
@@ -56,25 +59,60 @@ window.BORNES = {
       id: "mini",
       num: "2",
       title: "Mini borne",
-      desc: "Borne compacte de comptoir pour supérettes et petits commerces : encaissement cash et rendu monnaie dans un format réduit.",
-      features: ["Format comptoir", "Billets + pièces", "Rendu monnaie", "Imprimante tickets", "Lecteur QR"],
+      desc: "Borne compacte (10 à 16 pouces) de comptoir pour supérettes et petits commerces : encaissement, imprimante ticket et scanner dans un format réduit.",
+      features: ["Format comptoir", "Écran 10\" – 16\"", "Imprimante tickets", "Scanner QR / code-barres", "Windows ou Android"],
       variants: [
         {
-          id: "mini",
-          title: "Mini borne (supérette…)",
+          id: "cash",
+          title: "Mini borne avec cash (billets / pièces)",
+          desc: "Mini borne qui encaisse l'espèces et rend la monnaie.",
+          features: ["Billets + pièces", "Rendu monnaie"],
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10"],
+          items: [
+            "f1-r3",  // Poling PL-CD101YC01 10.1"
+            "f1-r7",  // Blu-Ray US-K101CB-1
+            "f1-r4",  // Tcang TC-TOUCH-K12 15.6"
+            "f1-r19", // Xishida Cashlogy 15.6"
+            "f1-r20", // Xishida indoor 15.6"
+          ],
+        },
+        {
+          id: "sanscash",
+          title: "Mini borne sans cash (carte / QR)",
+          desc: "Mini kiosk ou borne self-checkout sans module billets / pièces : paiement par TPE, carte ou QR.",
+          prices: ["Prix pour la quantit", "Prix unitaire"],
+          items: [
+            "f3-r51", // WestarPOS CRS001
+            "f3-r34", // Topwise SK210 10.1"
+            "f3-r33", // Topwise SK315 15.6"
+          ],
+        },
+      ],
+    },
+    {
+      id: "caisse",
+      num: "3",
+      title: "Caisse automatique",
+      desc: "Caisse automatique de comptoir (boulangerie, supérette, petit commerce) : le client paie en espèces, la machine encaisse et rend la monnaie (billets + pièces).",
+      features: ["Billets + pièces", "Rendu monnaie", "Recycleur de billets", "Écran client", "Imprimante tickets"],
+      variants: [
+        {
+          id: "caisse",
+          title: "Caisse automatique (boulangerie…)",
           prices: ["si on achète 1", "si on achète 10"],
           items: [
-            "f1-r11", // Sichuan Blu-Ray 10.1"
-            "f1-r10", // KER Chujie (self checkout retail)
-            "f1-r6",  // Poling desktop (écarté)
-            "f1-r7",  // Tcang 15.6" (écarté)
+            "f1-r16", // Diversity DK-Z3725 EcoCash
+            "f1-r19", // Xishida Cashlogy
+            "f1-r3",  // Poling 10.1" cash register
+            "f1-r7",  // Blu-Ray US-K101CB-1
+            "f1-r20", // Xishida indoor
           ],
         },
       ],
     },
     {
       id: "deposit",
-      num: "3",
+      num: "4",
       title: "Cash deposit",
       desc: "Machine de dépôt d'espèces : comptage, détection des faux billets, tri par coupure et coffre sécurisé.",
       features: ["Dépôt de billets en liasse", "Détection faux billets", "Comptage & tri", "Coffre sécurisé"],
@@ -84,8 +122,72 @@ window.BORNES = {
           title: "Cash deposit",
           prices: ["si on achète 1", "si on achète 10"],
           items: [
-            "f1-r21", // Diversity Kiosk DK-BD006
-            "f1-r8",  // SNBC BATM-N2200 (écarté)
+            "f1-r15", // Diversity DK-BD006
+            "f1-r5",  // SNBC BATM-N2200
+          ],
+        },
+      ],
+    },
+    {
+      id: "peripheriques",
+      num: "5",
+      title: "Accessoires & périphériques",
+      desc: "Pièces à ajouter à une borne : imprimantes de tickets (intégrées ou mobiles) et terminaux de paiement « unattended » pour la carte bancaire.",
+      features: ["Imprimantes kiosk 80 mm", "Imprimantes bluetooth", "Terminaux unattended (carte)"],
+      variants: [
+        {
+          id: "imp-kiosk",
+          title: "Imprimantes kiosk (intégrées 80 mm)",
+          desc: "Imprimante thermique intégrée dans la borne, avec coupeur automatique.",
+          prices: ["Prix pour la quantit", "Prix unitaire"],
+          novideo: true,
+          items: [
+            "f3-r41", // Xprinter XP-MP802C
+            "f3-r42", // Xprinter XP-MP803C
+            "f3-r31", // Topwise PR800
+            "f3-r46", // HPRT PM381
+            "f3-r36", // Rongta PM315
+            "f2-r7",  // HCCTG embedded USB+RS232
+            "f2-r8",  // HCCTG kiosk ticket
+            "f2-r9",  // HCCTG A4/A5
+          ],
+        },
+        {
+          id: "imp-bt",
+          title: "Imprimantes bluetooth / mobiles",
+          desc: "Imprimantes de tickets de bureau ou portables (bluetooth, USB, WiFi).",
+          prices: ["Prix pour la quantit", "Prix unitaire"],
+          novideo: true,
+          items: [
+            "f3-r43", // Xprinter XP-Q807K
+            "f3-r44", // Xprinter XP-P802A
+            "f3-r48", // HPRT HM-E300
+            "f3-r47", // HPRT TP808
+            "f3-r37", // Rongta RP350
+            "f3-r38", // Rongta ACE H2
+            "f3-r39", // Rongta RPP300
+            "f3-r20", // Sunmi 80 mm cloud
+            "f2-r10", // HCCTG bluetooth
+            "f2-r11", // HCCTG USB/LAN/BT/WiFi
+          ],
+        },
+        {
+          id: "unattended",
+          title: "Terminaux de paiement unattended (carte)",
+          desc: "Lecteur de carte bancaire / NFC à intégrer dans la borne (sans opérateur).",
+          prices: ["Prix pour la quantit", "Prix unitaire"],
+          novideo: true,
+          items: [
+            "f3-r15", // Nexgo N62
+            "f3-r16", // Nexgo UN20
+            "f3-r10", // Ciontek CM30
+            "f2-r6",  // HCCTG MDB Android 14
+            "f3-r61", // Wiseasy P5L SSK
+            "f3-r63", // Newland U200 / U2000
+            "f3-r65", // Vanstone / Aisino
+            "f3-r67", // Castles S1U2
+            "f3-r69", // Landi C20 / M20
+            "f3-r71", // Morefun MF919
           ],
         },
       ],
