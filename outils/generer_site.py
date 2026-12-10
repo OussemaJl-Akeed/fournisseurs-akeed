@@ -41,6 +41,8 @@ FOLDER_KEYS = [
     ("nexgo", "nexgo"), ("xinguodu", "nexgo"), ("sunmi", "sunmi"), ("centerm", "centerm"),
     ("topwise", "topwise"), ("rongta", "rongta"), ("xprinter", "xprinter"),
     ("hprt", "hprt"), ("hanin", "hprt"),
+    ("hentouch", "hentouch"), ("greentouch", "hentouch"), ("artway", "hentouch"),
+    ("eprinter", "eprinter"),
 ]
 
 STATUS = {
