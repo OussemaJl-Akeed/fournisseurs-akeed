@@ -138,6 +138,8 @@ def extract_sheets(folders):
     EXCEL_IMG.mkdir(parents=True, exist_ok=True)
     sheets = []
     for si, ws in enumerate(wb.worksheets):
+        if ws.title.startswith("Terminée"):  # feuille récapitulative ajoutée à la fin : pas publiée sur le site
+            continue
         sid = "f%d" % (si + 1)
         # photos par ligne (1re image de la ligne)
         photos = {}
@@ -248,6 +250,9 @@ TPE_CATS = [  # (id, titre affiché)
 ]
 
 
+BATTERY_ALIAS = {"t2n": ["t1"]}  # modèle -> noms de batterie équivalents dans les fichiers MSDS / UN38.3
+
+
 def _tpe_cat(f):
     n = _norm(f["name"])
     if f["kind"] == "image":
@@ -348,6 +353,9 @@ def extract_tpe(folders):
             for cat, _ in TPE_CATS:
                 lst = [f for f in cand if f["cat"] == cat]
                 tok = [f for f in lst if has_tok(f)]
+                if cat in ("msds", "un383") and token in BATTERY_ALIAS:
+                    # même batterie sous un autre nom de modèle (ex. T2N = batterie « T1 », confirmé par Joy 01/12)
+                    tok += [f for f in lst if f not in tok and any(a in _norm(f["name"]).replace(" ", "") for a in BATTERY_ALIAS[token])]
                 if cat in ("devis", "packing"):
                     lst = tok or lst          # devis/PL du fournisseur si aucun ne cite le modèle
                 else:
