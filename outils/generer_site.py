@@ -43,6 +43,7 @@ FOLDER_KEYS = [
     ("hprt", "hprt"), ("hanin", "hprt"),
     ("hentouch", "hentouch"), ("greentouch", "hentouch"), ("artway", "hentouch"),
     ("eprinter", "eprinter"),
+    ("masung", "masung"), ("kytronics", "kytronics"), ("hpti", "hpti"),
 ]
 
 STATUS = {
@@ -153,14 +154,22 @@ def extract_sheets(folders):
             fn = f"{sid}_r{r}.{ext}"
             (EXCEL_IMG / fn).write_bytes(img._data())
             photos[r] = "assets/excel/" + fn
-        headers = {c.column: str(c.value).strip() for c in ws[1] if c.value}
+        # ligne d'en-tête : 1re ligne (parmi les 6 premières) qui contient « Fournisseur » (la feuille « Devis Khatib » a un titre au-dessus)
+        hdr = 1
+        for rr in range(1, 7):
+            if any(isinstance(c.value, str) and c.value.strip().lower().startswith("fournisseur") for c in ws[rr]):
+                hdr = rr
+                break
+        headers = {c.column: str(c.value).strip() for c in ws[hdr] if c.value}
         col = {}
         for c, h in headers.items():
             hl = h.lower()
             if hl.startswith("fournisseur"): col["supplier"] = c
             elif hl.startswith("contact"): col["contact"] = c
-            elif hl.startswith("type") or hl.startswith("catégorie"): col["category"] = c
-            elif hl.startswith("produit"): col["product"] = c
+            elif hl.startswith("type") or hl.startswith("catégorie") or hl.startswith("categorie"): col["category"] = c
+            elif hl.startswith("produit") or hl.startswith("article"): col["product"] = c
+            elif hl.startswith("statut"): col["remarks"] = c
+            elif hl.startswith("fichier source"): col["docs"] = c
             elif hl.startswith("caract"): col["specs"] = c
             elif hl.startswith("remarque"): col["remarks"] = c
             elif hl.startswith("prochaine"): col["next"] = c
@@ -170,7 +179,7 @@ def extract_sheets(folders):
         groups, items, legend = [], [], []
         current = None
         in_legend = False
-        for r in range(2, ws.max_row + 1):
+        for r in range(hdr + 1, ws.max_row + 1):
             b = ws.cell(r, col.get("supplier", 2))
             vals = {c: ws.cell(r, c).value for c in headers}
             filled = [c for c, v in vals.items() if v not in (None, "")]
@@ -183,12 +192,14 @@ def extract_sheets(folders):
             if in_legend:
                 legend.append(bval)
                 continue
+            if hdr > 1 and filled == [1]:   # note de bas de page (feuille « Devis Khatib »)
+                continue
             if filled == [col.get("supplier", 2)]:
                 current = {"id": f"{sid}-g{len(groups)+1}", "title": bval}
                 groups.append(current)
                 continue
             if current is None:
-                current = {"id": f"{sid}-g1", "title": "Fournisseurs contactés sur Alibaba"}
+                current = {"id": f"{sid}-g1", "title": ("Composants de borne – liste de Khatib (devis pour 20 pièces)" if "khatib" in ws.title.lower() else "Fournisseurs contactés sur Alibaba")}
                 groups.append(current)
             fill = (b.fill.fgColor.rgb or "") if b.fill and b.fill.fgColor else ""
             fill = fill if isinstance(fill, str) else ""
@@ -198,7 +209,7 @@ def extract_sheets(folders):
             link_cell = ws.cell(r, col["link"]) if "link" in col else None
             fields = []
             for c, h in sorted(headers.items()):
-                if c in role_cols or h.lower() == "photo":
+                if c in role_cols or h.lower() in ("photo", "n"):
                     continue
                 v = vals.get(c)
                 if v not in (None, ""):
@@ -227,6 +238,18 @@ def extract_sheets(folders):
                 "fields": fields,
             })
         sheets.append({"id": sid, "title": ws.title, "groups": groups, "items": items, "legend": legend})
+    # la feuille « Devis Khatib » n'a pas de photos : on reprend celle du même fournisseur dans les autres feuilles
+    by_sup = {}
+    for sh in sheets:
+        for it in sh["items"]:
+            k = _norm(it["supplier"])[:10]
+            if it["photo"] and k and k not in by_sup:
+                by_sup[k] = it["photo"]
+    for sh in sheets:
+        if "khatib" in sh["title"].lower():
+            for it in sh["items"]:
+                if not it["photo"]:
+                    it["photo"] = by_sup.get(_norm(it["supplier"])[:10], "")
     return sheets
 
 

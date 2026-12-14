@@ -58,7 +58,7 @@ window.AKEED_START = function (D) {
       if (it.folder && folders[it.folder]) folders[it.folder].items.push(it);
       it.media = mediaFor(it);
       it.cover = it.photo || (it.media.own.find((m) => m.kind === "image" && /photo|borne|usine/i.test(m.name)) || it.media.own.find((m) => m.kind === "image") || {}).url || "";
-      it.firstPrice = (it.fields.find((f) => /prix/i.test(f.label) && !/^(en attente|à demander|pas de prix|non indiqué)/i.test(f.value)) || it.fields.find((f) => /prix/i.test(f.label)) || {});
+      it.firstPrice = (it.fields.find((f) => /^devis/i.test(f.label) && !/^(en attente|à demander|a demander)/i.test(f.value)) || it.fields.find((f) => /prix/i.test(f.label) && !/^(en attente|à demander|pas de prix|non indiqué)/i.test(f.value)) || it.fields.find((f) => /prix/i.test(f.label)) || {});
     });
   });
   const ALLCATS = ((window.BORNES && window.BORNES.categories) || []).map((c) => Object.assign({ variants: [] }, c));
@@ -104,6 +104,8 @@ window.AKEED_START = function (D) {
   /* ---------- sidebar ---------- */
   function buildNav() {
     let h = D.tpe ? `<a class="nav-tpe" href="#/tpe" data-r="tpe">${I.tpe}<span><small>Demande de Khatib</small>TPE non bancaires</span></a>` : "";
+    const KS = D.sheets.find((s) => /khatib/i.test(s.title));
+    if (KS) h += `<a class="nav-devis" href="#/feuille/${KS.id}" data-r="sheet-${KS.id}">${I.sheet}<span><small>Demande de Khatib</small>Devis Khatib · composants (${KS.items.length})</span></a>`;
     h += `<a class="nav-devis" href="#/devis" data-r="devis">${I.devis}<span><small>Paypos</small>Créer un devis (PDF)</span></a>`;
     h += `<div class="nav-label" style="padding-top:4px">TPE (terminaux de paiement)</div>`;
     TCATS.forEach((c) => { h += `<a href="#/bornes/${c.id}" data-r="borne-${c.id}">${I.tpe} ${esc(c.title)} <span class="count">${catItems(c).length}</span></a>`; });
