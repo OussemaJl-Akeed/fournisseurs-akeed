@@ -190,8 +190,17 @@ def extract_sheets(folders):
                 in_legend = True
                 continue
             if in_legend:
-                legend.append(bval)
-                continue
+                # un titre de section en MAJUSCULES (ex. « CANDIDATS TROUVÉS SUR INTERNET », « COMPOSANTS BORNE ») après la légende = nouvelle section d'articles
+                letters = [ch for ch in bval[:14] if ch.isalpha()]
+                if filled == [col.get("supplier", 2)] and len(letters) >= 6 and all(ch.isupper() for ch in letters):
+                    in_legend = False
+                    current = {"id": f"{sid}-g{len(groups)+1}", "title": bval}
+                    groups.append(current)
+                    continue
+                if not (ws.cell(r, col.get("product", 5)).value or ws.cell(r, col.get("contact", 3)).value) or len(legend) < 7 and filled == [col.get("supplier", 2)]:
+                    legend.append(bval)
+                    continue
+                in_legend = False   # ligne d'article après la légende (ex. fournisseur ajouté à la main)
             if hdr > 1 and filled == [1]:   # note de bas de page (feuille « Devis Khatib »)
                 continue
             if filled == [col.get("supplier", 2)]:
@@ -491,12 +500,19 @@ def main():
     copy_data()
     folders = scan_folders()
     sheets = extract_sheets(folders)
+    tpe = extract_tpe(folders)
+    # photo de repli : couverture TPE de la meme marque (Centerm, Topwise, HPRT, Westarpos...)
+    covers = {_norm(t["brand"])[:6]: t["cover"] for t in tpe.get("suppliers", []) if t.get("cover")}
+    for sh in sheets:
+        for it in sh["items"]:
+            if not it["photo"]:
+                it["photo"] = covers.get(_norm(it["supplier"])[:6], "")
     data = {
         "generated": __import__("datetime").datetime.now().strftime("%d/%m/%Y %H:%M"),
         "excel": "data/" + quote(DST_XLSX.name),
         "sheets": sheets,
         "folders": folders,
-        "tpe": extract_tpe(folders),
+        "tpe": tpe,
         "devisAssets": devis_assets(),
     }
     js_dir = SITE / "assets" / "js"
