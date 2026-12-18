@@ -89,9 +89,18 @@
   <button class="modal-nav next" id="modalNext" aria-label="Suivant">›</button>
 </div>
 
+<button class="bot-fab" id="botFab" aria-label="Assistant" title="Assistant : posez une question" hidden>🤖</button>
+<div class="bot" id="bot" hidden>
+  <div class="bot-head"><b>🤖 Assistant Akeed</b><span>gratuit · local</span><button id="botClose" aria-label="Fermer">×</button></div>
+  <div class="bot-msgs" id="botMsgs"></div>
+  <div class="bot-sugg" id="botSugg"></div>
+  <form class="bot-form" id="botForm"><input id="botInput" placeholder="Ex : prix Nexgo N92, le moins cher en TPE bancaire…" autocomplete="off"><button class="btn primary sm" type="submit">Envoyer</button></form>
+</div>
+
 <script src="assets/js/data.enc.js"></script>
 <script src="assets/js/bornes.js"></script>
 <script src="assets/js/devis.js"></script>
+<script src="assets/js/bot.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/auth.js"></script>
 <script src="assets/js/track.js"></script>

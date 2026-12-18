@@ -890,6 +890,7 @@ const state = { status: "all", mode: "cards", q: "" };
   $("#year").textContent = new Date().getFullYear();
   $("#gen").textContent = "Données mises à jour le " + D.generated;
   buildNav();
+  if (window.AKEED_BOT) { try { window.AKEED_BOT.init({ items, esc, norm, onePiece, fmtN, shortProduct, supInfo, FGROUPS, T, D, fItems, variantItems: varItems }); } catch (e) { console.warn("assistant", e); } }
   window.addEventListener("hashchange", route);
   route();
 };
