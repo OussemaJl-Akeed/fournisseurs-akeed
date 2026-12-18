@@ -519,3 +519,6 @@ body.locked .app,body.locked .modal{display:none}
 .supinfo a:hover{text-decoration:underline}
 .supinfo em{color:var(--muted);font-style:normal;font-size:12px}
 .detail-info .supinfo{font-size:14px;margin:6px 0 2px}
+.ttbl tr[data-href]:hover td{background:var(--surface-2)}
+.ttbl tr.ecarte td{opacity:.6}
+.ttbl tr.ecarte td b{text-decoration:line-through}
