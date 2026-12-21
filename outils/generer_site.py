@@ -61,9 +61,20 @@ def copy_data():
     DATA.mkdir(parents=True, exist_ok=True)
     if SRC_DIR.exists():
         # copie miroir : les fichiers supprimés du dossier source sont aussi retirés de la copie
+        # un fichier ouvert (vidéo lue dans un navigateur, aperçu…) ne doit plus bloquer la mise à jour : on l'ignore
         if DST_DIR.exists():
-            shutil.rmtree(DST_DIR)
-        shutil.copytree(SRC_DIR, DST_DIR, ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db'))
+            shutil.rmtree(DST_DIR, ignore_errors=True)
+
+        def _cp(src, dst, **kw):
+            try:
+                return shutil.copy2(src, dst, **kw)
+            except OSError:
+                if Path(dst).exists():
+                    print("  (fichier verrouillé, copie existante conservée) :", Path(dst).name)
+                    return dst
+                raise
+        shutil.copytree(SRC_DIR, DST_DIR, dirs_exist_ok=True, copy_function=_cp,
+                        ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db'))
     if SRC_XLSX.exists():
         shutil.copy2(SRC_XLSX, DST_XLSX)
     if SRC_TPE.exists():
@@ -136,6 +147,31 @@ def model_tokens(product: str):
     return res
 
 
+REFS = {}   # {titre de feuille: {"hdr": ligne d'en-tête, "col": colonne « Référence », "rows": {ligne: référence}}}
+REF_PREFIX = {"bornes multifonction": "B", "pos & imprimantes": "P", "pos - autres fournisseurs": "A", "devis khatib": "K",
+              "tableau 1 - pos": "Q", "tableau 2 - imprimantes": "R", "archive anciennes infos": "X"}
+
+
+def assign_refs(title, prefix, hdr, ref_col, rows_refs):
+    """Référence stable par produit : on garde celle déjà écrite dans la colonne « Référence » de l'Excel,
+    et on en crée une (AK-B001, AK-T003…) pour les nouvelles lignes. outils/refs.json sert à les écrire dans l'Excel."""
+    mx = 0
+    for _, e in rows_refs:
+        m = re.search(r"(\d+)$", e or "")
+        if m:
+            mx = max(mx, int(m.group(1)))
+    out = {}
+    for r, e in rows_refs:
+        if e:
+            out[r] = e
+        else:
+            mx += 1
+            out[r] = "AK-%s%03d" % (prefix, mx)
+    REFS[title] = {"hdr": hdr, "col": ref_col, "rows": {str(r): v for r, v in out.items()}}
+    (SITE / "outils" / "refs.json").write_text(json.dumps(REFS, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
+
+
 def extract_sheets(folders):
     wb = openpyxl.load_workbook(DST_XLSX if DST_XLSX.exists() else SRC_XLSX)
     EXCEL_IMG.mkdir(parents=True, exist_ok=True)
@@ -173,6 +209,7 @@ def extract_sheets(folders):
             elif hl.startswith("caract"): col["specs"] = c
             elif hl.startswith("remarque"): col["remarks"] = c
             elif hl.startswith("prochaine"): col["next"] = c
+            elif hl in ("référence", "reference", "réf", "ref"): col["ref"] = c
             elif hl.startswith("lien"): col["link"] = c
             elif hl.startswith("documents"): col["docs"] = c
         role_cols = set(col.values())
@@ -260,6 +297,11 @@ def extract_sheets(folders):
                 "tokens": model_tokens(product),
                 "fields": fields,
             })
+        pref = REF_PREFIX.get(ws.title.strip().lower(), "F%d" % (si + 1))
+        rmap = assign_refs(ws.title, pref, hdr, col.get("ref") or (max(headers) + 1 if headers else 1),
+                           [(it["row"], str(ws.cell(it["row"], col["ref"]).value or "").strip() if "ref" in col else "") for it in items])
+        for it in items:
+            it["ref"] = rmap[it["row"]]
         sheets.append({"id": sid, "title": ws.title, "groups": groups, "items": items, "legend": legend})
     # la feuille « Devis Khatib » n'a pas de photos : on reprend celle du même fournisseur dans les autres feuilles
     by_sup = {}
@@ -347,7 +389,7 @@ def extract_tpe(folders):
             ("docdate", "date du document"), ("file", "fichier"), ("warranty", "garantie"), ("sav", "sav"),
             ("softpos", "softpos"), ("certs", "certificats"), ("delay", "delai"), ("status", "statut"),
             ("remarks", "remarques"), ("hs", "code sh"), ("packing", "packaging"), ("brochure", "brochure"),
-            ("battery", "batterie")]
+            ("battery", "batterie"), ("ref", "reference")]
     col = {}
     for c in range(1, ws.max_column + 1):
         h = _norm(ws.cell(3, c).value)
@@ -451,6 +493,10 @@ def extract_tpe(folders):
             "folder": fid,
             "files": files,
         })
+    rmap = assign_refs(ws.title, "T", 3, col.get("ref") or (max(c for c in range(1, ws.max_column + 1) if ws.cell(3, c).value) + 1),
+                       [(x["row"], str(ws.cell(x["row"], col["ref"]).value or "").strip() if "ref" in col else "") for x in out])
+    for x in out:
+        x["ref"] = rmap[x["row"]]
     # ordre : d'abord ceux qui ont un prix (du moins cher au plus cher), puis les autres
     out.sort(key=lambda x: (x["price"] is None, x["price"] if x["price"] is not None else 0))
     for i, x in enumerate([x for x in out if x["price"] is not None], 1):

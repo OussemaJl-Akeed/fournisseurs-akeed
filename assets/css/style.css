@@ -547,3 +547,4 @@ body.locked .bot-fab,body.locked .bot{display:none}
 .supinfo .tn-tag,.supinfo .ec-tag{color:#fff}
 .ec-why{flex-basis:100%;font-size:12px;color:var(--muted);font-weight:500;text-decoration:none!important;margin-top:2px}
 .ttbl tr.ecarte .ec-tag,.ttbl tr.ecarte .tn-tag{opacity:1}
+.ref-tag{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:11px;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:middle;background:rgba(99,102,241,.16);color:#818cf8;border:1px solid rgba(99,102,241,.35);letter-spacing:.02em}
