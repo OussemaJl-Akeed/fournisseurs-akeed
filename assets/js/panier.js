@@ -31,6 +31,37 @@
     save();
     toast((ex ? "Quantité mise à jour : " : "Ajouté au panier : ") + (p.name || "produit") + " × " + (ex ? ex.qty : qty));
   }
+  /* animation « fly to cart » : l'image du produit vole vers l'icône du panier */
+  function fly(from) {
+    try {
+      const target = document.getElementById("cartTop"); if (!target || !from.getBoundingClientRect) return;
+      const host = from.closest(".card, .tcard, .bcard, .acard, tr, .detail-top") || from.parentElement;
+      const img = host && host.querySelector("img");
+      const sr = (img && img.getBoundingClientRect().width > 8 ? img : from).getBoundingClientRect();
+      const tr = target.getBoundingClientRect();
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { bump(); return; }
+      const size = 78, el = document.createElement("div");
+      el.className = "cart-fly";
+      if (img && img.src) el.style.backgroundImage = 'url("' + img.src + '")'; else el.innerHTML = ICON;
+      const x0 = sr.left + sr.width / 2 - size / 2, y0 = sr.top + sr.height / 2 - size / 2;
+      const x1 = tr.left + tr.width / 2 - size / 2, y1 = tr.top + tr.height / 2 - size / 2;
+      el.style.cssText += `;width:${size}px;height:${size}px;left:${x0}px;top:${y0}px`;
+      document.body.appendChild(el);
+      const dx = x1 - x0, dy = y1 - y0, lift = Math.min(120, Math.abs(dy) * 0.35 + 40);
+      const a = el.animate([
+        { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0 },
+        { transform: `translate(${dx * 0.45}px,${dy * 0.45 - lift}px) scale(.72) rotate(8deg)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${dx}px,${dy}px) scale(.12) rotate(18deg)`, opacity: .35, offset: 1 },
+      ], { duration: 760, easing: "cubic-bezier(.45,.05,.55,.95)" });
+      a.onfinish = () => { el.remove(); bump(); };
+      setTimeout(() => { el.remove(); }, 1500);
+    } catch (e) { bump(); }
+  }
+  function bump() {
+    const b = document.getElementById("cartTop"); if (!b) return;
+    b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+    setTimeout(() => b.classList.remove("bump"), 600);
+  }
   const enc = (p) => encodeURIComponent(JSON.stringify(p));
   /* contrôle complet : quantité − / + et bouton « Ajouter au panier » */
   function ctl(p) {
@@ -45,12 +76,12 @@
     if (e.target.classList && e.target.classList.contains("cn")) { e.stopPropagation(); return; }
     e.preventDefault(); e.stopPropagation();
     let p; try { p = JSON.parse(decodeURIComponent(t.dataset.cart)); } catch (x) { return; }
-    if (t.classList.contains("cart-mini")) { add(p, 1); t.classList.add("ok"); setTimeout(() => t.classList.remove("ok"), 900); return; }
+    if (t.classList.contains("cart-mini")) { fly(t); add(p, 1); t.classList.add("ok"); setTimeout(() => t.classList.remove("ok"), 900); return; }
     const inp = t.querySelector(".cn");
     if (e.target.closest(".cm")) inp.value = Math.max(1, (+inp.value || 1) - 1);
     else if (e.target.closest(".cp")) inp.value = (+inp.value || 1) + 1;
     else if (e.target.closest(".cart-add")) {
-      add(p, inp.value);
+      fly(t); add(p, inp.value);
       const b = t.querySelector(".cart-add"), old = b.innerHTML; b.innerHTML = ICON + " Ajouté ✓"; b.classList.add("ok");
       setTimeout(() => { b.innerHTML = old; b.classList.remove("ok"); }, 1400);
     }
