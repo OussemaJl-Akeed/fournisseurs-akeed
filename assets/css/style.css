@@ -539,3 +539,11 @@ body.locked .app,body.locked .modal{display:none}
 .bot-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .bot-form input{flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 body.locked .bot-fab,body.locked .bot{display:none}
+
+/* étiquettes : fournisseur en Tunisie (vert) / modèle écarté (rouge) */
+.tn-tag,.ec-tag{display:inline-block;font-weight:800;font-size:11px;letter-spacing:.05em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:middle;text-decoration:none!important;line-height:1.4}
+.tn-tag{background:#16a34a;color:#fff!important}
+.ec-tag{background:#b91c1c;color:#fff!important}
+.supinfo .tn-tag,.supinfo .ec-tag{color:#fff}
+.ec-why{flex-basis:100%;font-size:12px;color:var(--muted);font-weight:500;text-decoration:none!important;margin-top:2px}
+.ttbl tr.ecarte .ec-tag,.ttbl tr.ecarte .tn-tag{opacity:1}

@@ -43,6 +43,10 @@ window.AKEED_START = function (D) {
   const STATUS_COLOR = { termine: "var(--ok)", partiel: "var(--warn)", attente: "var(--bad)", ecarte: "var(--grey)", autre: "var(--grey)" };
   const st = (it) => (it.ecarte ? "ecarte" : it.status);
   const badge = (it) => `<span class="badge s-${st(it)}">${STATUS_LABEL[st(it)]}</span>`;
+  /* étiquettes devant le nom : fournisseur en Tunisie (vert) / modèle écarté (rouge) + raison */
+  const tnTag = (o) => (o && o.tn ? `<span class="tn-tag">TUNISIE</span>` : "");
+  const ecTag = (it) => (it && it.ecarte ? `<span class="ec-tag" title="${esc(it.ecarteWhy || "Écarté")}">ÉCARTÉ</span>` : "");
+  const ecWhy = (it) => (it && it.ecarte ? `<div class="ec-why">Raison : ${esc(it.ecarteWhy || "non précisée dans le tableau (voir remarques)")}</div>` : "");
 
   /* ---------- index ---------- */
   const items = [], byId = {}, folders = {}, sheetsById = {};
@@ -74,8 +78,8 @@ window.AKEED_START = function (D) {
   }
   function supBlock(it, noLink) {
     const i = supInfo(it);
-    if (noLink) return `<div class="supinfo">${i.brand ? `<b>${esc(i.brand)}</b>` : ""}<span>${esc(i.company)}</span>${i.label ? `<small>${esc(i.label)}</small>` : ""}</div>`;
-    return `<div class="supinfo">${i.brand ? `<b>${esc(i.brand)}</b>` : ""}<span>${esc(i.company)}</span>${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${I.link} ${esc(i.label)}</a>` : `<em>site non indiqué</em>`}</div>`;
+    if (noLink) return `<div class="supinfo">${ecTag(it)}${tnTag(it)}${i.brand ? `<b>${esc(i.brand)}</b>` : ""}<span>${esc(i.company)}</span>${i.label ? `<small>${esc(i.label)}</small>` : ""}${ecWhy(it)}</div>`;
+    return `<div class="supinfo">${ecTag(it)}${tnTag(it)}${i.brand ? `<b>${esc(i.brand)}</b>` : ""}<span>${esc(i.company)}</span>${ecWhy(it)}${i.url ?`<a href="${esc(i.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${I.link} ${esc(i.label)}</a>` : `<em>site non indiqué</em>`}</div>`;
   }
   const BCATS = ALLCATS.filter((c) => !c.tpe);   // familles de bornes / accessoires
   const TCATS = ALLCATS.filter((c) => c.tpe);    // TPE bancaires
@@ -362,7 +366,7 @@ window.AKEED_START = function (D) {
       const first = onePiece(it).raw ? String(onePiece(it).raw) : "";
       return `<tr data-href="#/article/${it.id}" class="${it.ecarte ? "ecarte" : ""}" style="cursor:pointer">
         <td class="c"><b>${r.p && !it.ecarte ? "#" + ++rank : "—"}</b></td>
-        <td><div class="tcell">${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : `<div class="ph">${I.box}</div>`}<div><b>${esc(supInfo(it).brand || it.supplier)}</b><div class="sm">${esc(shortProduct(it.product))}</div></div></div></td>
+        <td><div class="tcell">${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : `<div class="ph">${I.box}</div>`}<div><div>${ecTag(it)}${tnTag(it)}<b>${esc(supInfo(it).brand || it.supplier)}</b></div><div class="sm">${esc(shortProduct(it.product))}</div>${ecWhy(it)}</div></div></td>
         <td class="r">${r.p ? `<b class="big">${fmtN(r.p.val)}</b> <span class="sm">USD · ${esc(r.p.label)}</span>` : first && !pending(first) ? `<span class="sm">${esc(first.slice(0, 60))}</span>` : `<span class="sm warn">Prix non reçu</span>`}</td>
         <td><div class="clip2">${esc(g && !pending(g) ? g : "—")}</div></td>
         <td><div class="dchips">${dchip(nv("image") || it.cover, "Photo")}${dchip(nv("video"), "Vidéo")}${dchip(nv("pdf"), "Fiche")}</div></td>
@@ -690,7 +694,7 @@ const state = { status: "all", mode: "cards", q: "" };
         ${cover}
         <div class="tmain">
           <div class="trow">${s.rank ? `<span class="rank">#${s.rank}</span>` : ""}<span class="badge s-${st0}">${esc(s.status || "—")}</span></div>
-          <h3>${esc(s.brand)}</h3>
+          <h3>${tnTag(s)}${esc(s.brand)}</h3>
           <div class="tmodel">${esc(s.model)}</div>
           <div class="tprice">${s.price != null ? `<b>${fmtN(s.price)} USD</b><span> / pièce · ${esc(s.incoterm)}</span>` : `<b class="none">Prix non reçu</b>`}</div>
           ${s.total != null ? `<div class="ttotal">Total ${fmtI(s.qty)} pièces : <b>${fmtN(s.total, 0)} USD</b></div>` : ""}
@@ -744,7 +748,7 @@ const state = { status: "all", mode: "cards", q: "" };
     const bat = (s) => (s.t2 && s.t2.bat) || s.battery || "";
     const rowPrice = (s) => `<tr data-go="${s.id}">
         <td class="c"><b>${s.rank ? "#" + s.rank : "—"}</b></td>
-        <td><div class="tcell">${s.cover ? `<img loading="lazy" src="${s.cover}" alt="">` : `<div class="ph">${I.box}</div>`}<div><b>${esc(s.brand)}</b><div class="sm">${esc(s.model)}</div></div></div></td>
+        <td><div class="tcell">${s.cover ? `<img loading="lazy" src="${s.cover}" alt="">` : `<div class="ph">${I.box}</div>`}<div><div>${tnTag(s)}<b>${esc(s.brand)}</b></div><div class="sm">${esc(s.model)}</div></div></div></td>
         <td class="r">${s.price != null ? `<b class="big">${fmtN(s.price)}</b> <span class="sm">USD · ${esc(s.incoterm)}</span>` : `<span class="sm warn">Prix non reçu</span>`}</td>
         <td class="r">${s.total != null ? `<b>${fmtN(s.total, 0)}</b> <span class="sm">USD</span>` : "—"}</td>
         <td><div class="clip2">${esc(s.warranty || "—")}</div></td>
@@ -758,7 +762,7 @@ const state = { status: "all", mode: "cards", q: "" };
       const hsHtml = hs ? esc(hs) + (/indicatif/i.test(hsRaw) ? '<div class="sm">indicatif, à confirmer</div>' : "") : "—";
       const pack = has(t.pcs) ? `<b>${fmtI(t.pcs)}</b> pièces<div class="sm">${esc(t.size || "")} cm · ${fmtN(t.gw, 2)} kg</div>` : '<span class="sm">À demander</span>';
       return `<tr data-go="${s.id}">
-        <td><b>${esc(s.brand)}</b><div class="sm">${esc(s.model.split("(")[0].trim())}</div></td>
+        <td>${tnTag(s)}<b>${esc(s.brand)}</b><div class="sm">${esc(s.model.split("(")[0].trim())}</div></td>
         <td class="mono">${hsHtml}</td>
         <td>${pack}</td>
         <td class="r">${has(t.nb) ? fmtI(t.nb) : "—"}</td>

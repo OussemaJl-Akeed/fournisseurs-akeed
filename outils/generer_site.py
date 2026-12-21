@@ -216,6 +216,18 @@ def extract_sheets(folders):
             nxt = str(vals.get(col.get("next"), "") or "")
             ecarte = bool(b.font and b.font.strike) or "écarté" in nxt.lower()
             link_cell = ws.cell(r, col["link"]) if "link" in col else None
+            # fournisseur situé en Tunisie : mention « FOURNISSEUR EN TUNISIE » dans une cellule de la ligne
+            tn = bool(re.search(r"fournisseur en tunisie", " ".join(str(x or "") for x in vals.values()), re.I))
+            ecarte_why = ""
+            if ecarte:
+                why_re = re.compile(r"écart|ecart|inutile|ne supporte pas|non dispon|pas disponible|devise|hors budget|refus|décision|decision|pas de ce", re.I)
+                for src in (nxt, str(vals.get(col.get("remarks"), "") or "")):
+                    for part in re.split(r"\s\|\s|(?<=[.;])\s", src):
+                        if why_re.search(part):
+                            ecarte_why = part.strip()[:260]
+                            break
+                    if ecarte_why:
+                        break
             fields = []
             for c, h in sorted(headers.items()):
                 if c in role_cols or h.lower() in ("photo", "n"):
@@ -242,6 +254,8 @@ def extract_sheets(folders):
                 "photo": photos.get(r, ""),
                 "status": status,
                 "ecarte": ecarte,
+                "ecarteWhy": ecarte_why,
+                "tn": tn,
                 "folder": folder_for(supplier, folders),
                 "tokens": model_tokens(product),
                 "fields": fields,
@@ -411,6 +425,7 @@ def extract_tpe(folders):
             "supplier": str(sup),
             "brand": (fol["name"].split()[0] if fol else re.sub(r"\s*\(.*$", "", str(sup)).strip()),
             "contact": str(v("contact") or ""),
+            "tn": bool(re.search(r"fournisseur en tunisie", str(v("contact") or "") + " " + str(v("remarks") or ""), re.I)),
             "model": model,
             "token": token,
             "qty": int(qty),
