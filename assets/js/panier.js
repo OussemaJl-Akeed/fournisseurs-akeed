@@ -35,11 +35,10 @@
   function fly(from) {
     try {
       const target = document.getElementById("cartTop"); if (!target || !from.getBoundingClientRect) return;
-      const host = from.closest(".card, .tcard, .bcard, .acard, tr, .detail-top") || from.parentElement;
+      const host = from.closest("tr, .tcard, .bcard, .acard, .detail-top, .card") || from.parentElement;
       const img = host && host.querySelector("img");
       const sr = (img && img.getBoundingClientRect().width > 8 ? img : from).getBoundingClientRect();
       const tr = target.getBoundingClientRect();
-      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { bump(); return; }
       const size = 78, el = document.createElement("div");
       el.className = "cart-fly";
       if (img && img.src) el.style.backgroundImage = 'url("' + img.src + '")'; else el.innerHTML = ICON;

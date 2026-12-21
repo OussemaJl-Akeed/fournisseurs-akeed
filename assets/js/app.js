@@ -374,7 +374,7 @@ window.AKEED_START = function (D) {
         <td class="r">${r.p ? `<b class="big">${fmtN(r.p.val)}</b> <span class="sm">USD · ${esc(r.p.label)}</span>` : first && !pending(first) ? `<span class="sm">${esc(first.slice(0, 60))}</span>` : `<span class="sm warn">Prix non reçu</span>`}</td>
         <td><div class="clip2">${esc(g && !pending(g) ? g : "—")}</div></td>
         <td><div class="dchips">${dchip(nv("image") || it.cover, "Photo")}${dchip(nv("video"), "Vidéo")}${dchip(nv("pdf"), "Fiche")}</div></td>
-        <td>${badge(it)}</td></tr>`;
+        <td style="white-space:nowrap">${badge(it)}${AKEED_CART.mini(cartData(it))}</td></tr>`;
     };
     return `<div class="stats">
         ${stat(I.users, nSup, "Fournisseurs consultés")}
