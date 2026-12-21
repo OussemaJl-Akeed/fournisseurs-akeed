@@ -481,7 +481,7 @@ const state = { status: "all", mode: "cards", q: "" };
     const base = s.items.filter((it) => !gid || it.group === gid);
     const counts = { all: base.length };
     base.forEach((it) => (counts[st(it)] = (counts[st(it)] || 0) + 1));
-    const filt = base.filter((it) => (state.status === "all" || st(it) === state.status) && (!state.q || norm([it.supplier, it.product, it.category, it.specs, it.contact, refKey(it)].join(" ")).includes(norm(state.q))));
+    const filt = base.filter((it) => (state.status === "all" || st(it) === state.status) && (!state.q || norm([it.supplier, it.product, it.category, it.specs, it.contact, refKey(it)].join(" ")).includes(norm(state.q)))).map((it, i) => [it, i]).sort((a, b) => (!!a[0].ecarte - !!b[0].ecarte) || (a[1] - b[1])).map((x) => x[0]); /* les modèles écartés toujours à la fin de chaque section */
     const fbtn = (k, l) => (counts[k] || k === "all" ? `<button class="filter ${state.status === k ? "on" : ""}" data-st="${k}">${l} <span class="n">${counts[k] || 0}</span></button>` : "");
     const groups = s.groups.filter((g) => !gid || g.id === gid);
     let body = "";
