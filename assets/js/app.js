@@ -37,6 +37,8 @@ window.AKEED_START = function (D) {
   const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko";
   const shortProduct = (p) => String(p || "").replace(/\s*\((?:ID|annonce)[^)]*\)\s*/gi, " ").trim();
+  /* panier de devis : données d'un article (nom modifiable + quelques caractéristiques) */
+  const cartData = (it) => ({ id: it.id, name: shortProduct(it.product) || it.category || it.supplier, lines: String(it.specs || "").split(/\s*\|\|\s*|\s+;\s+/).map((x) => x.trim()).filter(Boolean).slice(0, 4).map((x) => x.slice(0, 80)) });
   const initials = (n) => n.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
   const STATUS_LABEL = { termine: "Terminé", partiel: "Infos partielles", attente: "En attente", ecarte: "Écarté", autre: "—" };
@@ -155,7 +157,7 @@ window.AKEED_START = function (D) {
     const n = (k) => m.filter((x) => x.kind === k).length;
     const meta = [["image", I.image], ["video", I.video], ["pdf", I.pdf]].filter(([k]) => n(k)).map(([k, ic]) => `<span>${ic}${n(k)}</span>`).join("");
     return `<a class="card acard ${it.ecarte ? "ecarte" : ""}" href="#/article/${it.id}">
-      <div class="media">${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : `<div class="ph">${I.box}</div>`}${badge(it)}<span class="rowno">L${it.row}</span></div>
+      <div class="media">${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : `<div class="ph">${I.box}</div>`}${badge(it)}<span class="rowno">L${it.row}</span>${AKEED_CART.mini(cartData(it))}</div>
       <div class="body">
         ${supBlock(it, true)}
         <h3>${esc(shortProduct(it.product) || it.category)}</h3>
@@ -281,7 +283,7 @@ window.AKEED_START = function (D) {
     else media = `<div class="bmedia img"><div class="ph">${I.box}</div><span class="tag-kind nov">Pas de photo</span></div>`;
     const prices = bPrices(it, v);
     return `<div class="card bcard ${it.ecarte ? "ecarte" : ""}">
-      <div class="bmedia-wrap">${media}${badge(it)}</div>
+      <div class="bmedia-wrap">${media}${badge(it)}${AKEED_CART.mini(cartData(it))}</div>
       <div class="body">
         ${supBlock(it)}
         <h3>${esc(shortProduct(it.product) || it.category)}</h3>
@@ -499,7 +501,7 @@ const state = { status: "all", mode: "cards", q: "" };
         const list = filt.filter((it) => it.group === g.id);
         if (!list.length) return;
         body += `<tr class="grp"><td colspan="7">${esc(groupTitle(g.title))}</td></tr>`;
-        body += list.map((it) => `<tr data-go="${it.id}"><td>${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : ""}</td><td>${badge(it)}</td><td><div class="clip" style="${it.ecarte ? "text-decoration:line-through;color:var(--bad)" : ""}">${esc(it.supplier)}</div></td><td><div class="clip"><b>${esc(shortProduct(it.product))}</b></div></td><td><div class="clip">${esc(it.category)}</div></td><td><div class="clip">${esc(it.firstPrice.value || "")}</div></td><td><div class="clip">${esc(it.next)}</div></td></tr>`).join("");
+        body += list.map((it) => `<tr data-go="${it.id}"><td>${it.cover ? `<img loading="lazy" src="${it.cover}" alt="">` : ""}${AKEED_CART.mini(cartData(it))}</td><td>${badge(it)}</td><td><div class="clip" style="${it.ecarte ? "text-decoration:line-through;color:var(--bad)" : ""}">${esc(it.supplier)}</div></td><td><div class="clip"><b>${esc(shortProduct(it.product))}</b></div></td><td><div class="clip">${esc(it.category)}</div></td><td><div class="clip">${esc(it.firstPrice.value || "")}</div></td><td><div class="clip">${esc(it.next)}</div></td></tr>`).join("");
       });
       body += `</tbody></table></div>`;
     }
@@ -566,6 +568,7 @@ const state = { status: "all", mode: "cards", q: "" };
           ${it.contact ? `<div class="contact">${I.user}<div>${linkify(it.contact)}</div></div>` : ""}
           ${it.next ? `<div class="next-box">${I.flag}<div><b>Prochaine étape</b>${esc(it.next)}</div></div>` : ""}
           <div class="btns">
+            ${AKEED_CART.ctl(cartData(it))}
             ${it.link ? `<a class="btn primary" href="${esc(it.link)}" target="_blank" rel="noopener">${I.link} ${esc(it.linkText || "Voir le produit")}</a>` : ""}
             ${f ? `<a class="btn" href="#/fournisseur/${f.id}">${I.folder} Dossier fournisseur (${f.files.length})</a>` : ""}
             ${f && LOCAL ? `<a class="btn" href="data/Fournisseurs_Bornes_Multifonction/${encodeURIComponent(f.folder)}/" target="_blank">${I.folder} Ouvrir le dossier</a>` : ""}
@@ -700,6 +703,7 @@ const state = { status: "all", mode: "cards", q: "" };
           <div class="trow">${s.rank ? `<span class="rank">#${s.rank}</span>` : ""}<span class="badge s-${st0}">${esc(s.status || "—")}</span></div>
           <h3>${refTag(s)}${tnTag(s)}${esc(s.brand)}</h3>
           <div class="tmodel">${esc(s.model)}</div>
+          <div class="tcartrow">${AKEED_CART.ctl({ id: "tpe-" + s.id, name: s.model, lines: [] })}</div>
           <div class="tprice">${s.price != null ? `<b>${fmtN(s.price)} USD</b><span> / pièce · ${esc(s.incoterm)}</span>` : `<b class="none">Prix non reçu</b>`}</div>
           ${s.total != null ? `<div class="ttotal">Total ${fmtI(s.qty)} pièces : <b>${fmtN(s.total, 0)} USD</b></div>` : ""}
           <div class="dchips">${dchip(s.files.devis.length, "Devis")}${dchip(s.files.brochure.length, "Brochure")}${dchip(s.files.msds.length, "MSDS")}${dchip(s.files.un383.length, "UN38.3")}${dchip(/^\d{6}/.test(String(s.hs || "").trim()), "Code SH")}</div>
