@@ -436,10 +436,10 @@ window.AKEED_START = function (D) {
   const B_LIASSE = ["f1-r5"];                      // SNBC BATM-N2200 (dépôt en liasse, comptage, faux billets)
   const byIds = (ids) => ids.map((id) => byId[id]).filter(Boolean);
   const bPaiement = () => uniq([].concat(...["multifonction", "mini", "caisse"].map((c) => catItems(catById(c) || { variants: [] })))).filter((it) => ![].concat(B_INFO, B_DEPOT, B_LIASSE).includes(it.id));
-  /* SoftPOS : réponse positive dans la colonne « Solution SoftPOS ? » (imprimantes et bornes exclues) */
+  /* SoftPOS : seulement les fournisseurs dont on a un document SoftPOS dans le dossier (Nexgo : TAP Solution ; Topwise : accord MPoC) */
   const softposItems = () => items.filter((it) => {
     const f = it.fields.find((x) => /solution softpos/i.test(x.label));
-    return !!f && /^(oui|p3 avec nfc|solution softpos|c20 pro softpos)|partenaires softpos/i.test(String(f.value).trim()) && !/^imprimante|^borne/i.test(it.category || "");
+    return !!f && /^oui/i.test(String(f.value).trim()) && /nexgo|topwise/i.test(it.supplier || "") && !/^imprimante|^borne/i.test(it.category || "");
   });
   const FGROUPS = [
     { id: "bornes", label: "Bornes", title: "Bornes", filters: [
@@ -453,7 +453,7 @@ window.AKEED_START = function (D) {
       { id: "tous", title: "Tous", items: () => uniq([].concat(varItems("tpe-bancaire", "bancaire"), varItems("peripheriques", "unattended"))) },
       { id: "bancaire", title: "TPE bancaire", desc: "Terminaux Android bancaires (EMV L1 & L2) : 1000 pièces demandées.", items: () => varItems("tpe-bancaire", "bancaire"), cid: "tpe-bancaire" },
       { id: "nonbancaire", title: "TPE non bancaire", href: "#/tpe", count: () => (D.tpe ? D.tpe.suppliers.length : 0), items: () => [] },
-      { id: "softpos", title: "Solution Soft POS", desc: "Fournisseurs qui proposent une solution SoftPOS / Tap to Pay (propre ou via partenaires), d'après la colonne « Solution SoftPOS ? ».", items: softposItems },
+      { id: "softpos", title: "Solution Soft POS", desc: "Solutions SoftPOS / Tap to Pay dont nous avons reçu un document du fournisseur (Nexgo, Topwise).", items: softposItems },
       { id: "unattended", title: "TPE unattended", desc: "Lecteurs de carte bancaire / NFC à intégrer dans une borne (sans opérateur).", items: () => varItems("peripheriques", "unattended") },
     ] },
   ];
