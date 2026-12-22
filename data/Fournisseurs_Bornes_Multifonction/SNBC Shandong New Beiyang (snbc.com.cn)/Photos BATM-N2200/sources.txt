@@ -1,0 +1,25 @@
+01_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/Hb12afba8441149ecbaefb3c9a70ef256D.jpg_960x960q80.jpg
+02_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H02de4340bab04444a74074afee2a99ffK.jpg
+03_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/H972cd698dd3d47d9b858e608c1432d76F.jpg_960x960q80.jpg
+04_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/Hd923d5ed2d8f400a97890ac7f58383f0s.jpg_960x960q80.jpg
+05_alibaba.jpg  <-  https://sc04.alicdn.com/kf/Hbcbd20a1968d45fbbc83a505c1d7974aq.jpg
+06_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H9ef18ca5a15a47d69f22006594cbc2b4G.jpg
+07_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/H51e0fee7b43d4827b96935d0e9c8954e6.jpg_960x960q80.jpg
+08_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/Hedbfcdea380243a3bd1bf00e0837a4b50.png_960x960q80.jpg
+09_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H020e9f5083fc48c68172849be73443e1I/230796416/H020e9f5083fc48c68172849be73443e1I.png
+10_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H3f21fd853ad74ee1a7fc13d8aaac8c4fS/230796416/H3f21fd853ad74ee1a7fc13d8aaac8c4fS.png
+11_alibaba.jpg  <-  https://sc04.alicdn.com/kf/Hb684f28d1ea3420599232398cf5bc0efA/230796416/Hb684f28d1ea3420599232398cf5bc0efA.png
+12_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H746490adcd5f48fa98a5e83281cb3d90a/230796416/H746490adcd5f48fa98a5e83281cb3d90a.png
+13_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H83826c0d69b64687a3de164032306e0eE/230796416/H83826c0d69b64687a3de164032306e0eE.png
+14_alibaba.jpg  <-  https://sc04.alicdn.com/kf/H5fbdf6cc1fe740d9a80863714f46c2f6f/230796416/H5fbdf6cc1fe740d9a80863714f46c2f6f.png
+15_alibaba.jpg  <-  https://sc04.alicdn.com/kf/Ha1d6b785514c46e7a7e75a8f93ca3eb7f/230796416/Ha1d6b785514c46e7a7e75a8f93ca3eb7f.png
+16_alibaba.jpg  <-  https://sc04.alicdn.com/kf/Ha7f736a986ed493a8380e82ace070a03y/230796416/Ha7f736a986ed493a8380e82ace070a03y.png
+17_alibaba.jpg  <-  https://sc04.alicdn.com/kf/Ha7d0611b42ba471c966749f5e1a1a09ck/230796416/Ha7d0611b42ba471c966749f5e1a1a09ck.jpg
+18_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/H3d59fa3163de4bdc898b678fa73cfe20R.jpg
+19_alibaba.jpg  <-  https://s.alicdn.com/@sc04/kf/H5c9e29cefe5f440aa4ffb7159cbbd0a9G.jpg
+20_alibaba-video.jpg  <-  https://s.alicdn.com/@img/imgextra/i1/42248194611302967/O1CN01g7bSpx1Xmvt7rctk9_!!42248194611302967-0-tbvideo.jpg
+21_cash-automation.jpg  <-  https://iprorwxhlllill5q.ldycdn.com/cloud/liBpoKnqlkSRjjlmpkojip/BATM-N2200.jpg
+22_cash-automation.jpg  <-  https://rqrorwxhlllill5q.ldycdn.com/cloud/ljBpoKnqlkSRjjlmpkqjip/N2200.jpg
+23_impress.jpg  <-  https://impress.vn/wp-content/uploads/2025/12/BATM-N2200.jpg
+24_impress.jpg  <-  https://impress.vn/wp-content/uploads/2021/06/BATM-N2200.png
+video_BATM-N2200_alibaba.mp4  <-  annonce Alibaba 60692262034

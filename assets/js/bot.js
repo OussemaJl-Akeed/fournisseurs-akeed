@@ -25,10 +25,10 @@ window.AKEED_BOT = { init(A) {
   const TPEL = (t) => `<li><a href="#/tpe/${esc(t.id)}">${esc(t.brand)} ${esc(String(t.model).split("(")[0].trim())}</a> — ${t.price != null ? `<b>${fmtN(t.price)} USD</b> <small>(${esc(t.incoterm || "")})</small>` : "prix non reçu"}</li>`;
   function answer(q) {
     const n = norm(q);
-    // recherche par référence produit (ex. « AK-B012 », « ak a007 », « akt003 »)
-    const rm = n.match(/\bak[\s\-]?([a-z]{1,2})[\s\-]?(\d{3})\b/);
+    // recherche par référence produit (ex. « AK-B012 », « ak a007 », « BP001 », « akt003 »)
+    const rm = n.match(/\b(?:ak[\s\-]?[a-z]{1,2}|bap|bp|dcr|cok|cm|bip)[\s\-]?\d{3}\b/);
     if (rm) {
-      const key = "ak" + rm[1] + rm[2], same = (r) => r && norm(r).replace(/[\s\-]/g, "") === key;
+      const key = rm[0].replace(/[\s\-]/g, ""), same = (r) => r && norm(r).replace(/[\s\-]/g, "") === key;
       const it = items.find((i) => same(i.ref));
       if (it) {
         const g = (it.fields.find((f) => /garantie/i.test(f.label)) || {}).value || "";
@@ -36,7 +36,7 @@ window.AKEED_BOT = { init(A) {
       }
       const t = ((T && T.suppliers) || []).find((x) => same(x.ref));
       if (t) return `<b>${esc(t.ref)}</b>${t.tn ? " · <b style='color:#16a34a'>FOURNISSEUR EN TUNISIE</b>" : ""}<br><a href="#/tpe/${esc(t.id)}">${esc(t.brand)} ${esc(String(t.model).split("(")[0].trim())}</a><br>Prix : ${t.price != null ? `<b>${fmtN(t.price)} USD</b> <small>(${esc(t.incoterm || "")})</small>` : "non reçu"}${t.total != null ? `<br>Total ${esc(String(t.qty))} pièces : <b>${fmtN(t.total, 0)} USD</b>` : ""}<br>Statut : ${esc(t.status || "—")}${t.hs ? `<br>Code SH : ${esc(t.hs)}` : ""}${t.packing ? `<br>Packaging : ${esc(String(t.packing).slice(0, 160))}` : ""}${t.battery ? `<br>Batterie : ${esc(String(t.battery).slice(0, 140))}` : ""}<br>Contact : ${esc((t.contact || "non indiqué").slice(0, 200))}`;
-      return `Aucun produit avec la référence ${esc(rm[0].toUpperCase())}. Les références ressemblent à AK-B001 (bornes), AK-P001 / AK-A001 (POS et imprimantes), AK-K001 (liste Khatib), AK-T001 (TPE non bancaires).`;
+      return `Aucun produit avec la référence ${esc(rm[0].toUpperCase())}. Les références ressemblent à BP001, BAP001, CM001, DCR001, COK001, BIP001 (bornes), AK-P001 / AK-A001 (POS et imprimantes), AK-K001 (liste Khatib), AK-T001 (TPE non bancaires).`;
     }
     if (/^(salut|bonjour|salam|aslema|asslema|hello|hi|ahla|3aslema|ya3tik)/.test(n)) return "Aslema 👋 Je peux t'aider à trouver un produit, son prix pour 1 pièce, le moins cher d'une catégorie, un contact ou le statut d'une discussion. Essaie les suggestions ci-dessous.";
     if (/(combien|nombre|stat)/.test(n)) { const sup = new Set(items.map((i) => supInfo(i).brand || i.supplier)).size; return `Le site suit <b>${sup}</b> fournisseurs et <b>${items.length}</b> lignes produits, dont ${items.filter((i) => i.status === "termine").length} discussions terminées et ${items.filter((i) => i.ecarte).length} modèles écartés.${D.tpe ? ` Côté TPE non bancaires : ${D.tpe.suppliers.length} fournisseurs.` : ""}`; }

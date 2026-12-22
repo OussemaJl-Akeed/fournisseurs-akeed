@@ -44,6 +44,7 @@ FOLDER_KEYS = [
     ("hentouch", "hentouch"), ("greentouch", "hentouch"), ("artway", "hentouch"),
     ("eprinter", "eprinter"),
     ("masung", "masung"), ("kytronics", "kytronics"), ("hpti", "hpti"),
+    ("beiyang", "beiyang"), ("rexod", "rexod"),
 ]
 
 STATUS = {
