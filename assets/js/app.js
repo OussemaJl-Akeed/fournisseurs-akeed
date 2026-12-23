@@ -133,15 +133,12 @@ window.AKEED_START = function (D) {
       h += `<div class="nav-label"${g.id === "tpe" ? ' style="padding-top:4px"' : ""}>${esc(g.label)}</div>`;
       h += `<a href="#/cat/${g.id}/tous" data-r="cat-${g.id}-tous">${g.id === "tpe" ? I.tpe : I.grid} Tous <span class="count">${fItems(g, g.filters[0]).length}</span></a>`;
       g.filters.slice(1).forEach((f) => {
-        h += `<a href="${f.href || "#/cat/" + g.id + "/" + f.id}" data-r="${f.href ? "tpe-list" : "cat-" + g.id + "-" + f.id}">${esc(f.title)} <span class="count">${f.count ? f.count() : fItems(g, f).length}</span></a>`;
+        const key = g.id === "bornes" ? "borne-" + f.id : f.href ? "tpe-list" : "cat-" + g.id + "-" + f.id;
+        h += `<a href="${f.href || "#/cat/" + g.id + "/" + f.id}" data-r="${key}">${f.num ? `<span class="bnum">${esc(f.num)}</span> ` : ""}${esc(f.title)} <span class="count">${f.count ? f.count() : fItems(g, f).length}</span></a>`;
+        const c = g.id === "bornes" && catById(f.id);
+        if (c && c.variants.length > 1) h += `<div class="sub" data-sub="b-${c.id}">` + c.variants.map((v) => `<a href="#/bornes/${c.id}/${v.id}" data-r="bv-${c.id}-${v.id}">${esc(v.title)}</a>`).join("") + `</div>`;
       });
     });
-    { const c = catById("peripheriques");
-      if (c) {
-        h += `<div class="nav-label">Accessoires</div>`;
-        h += `<a href="#/bornes/${c.id}" data-r="borne-${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)} <span class="count">${catItems(c).length}</span></a>`;
-        if (c.variants.length > 1) h += `<div class="sub" data-sub="b-${c.id}">` + c.variants.map((v) => `<a href="#/bornes/${c.id}/${v.id}" data-r="bv-${c.id}-${v.id}">${esc(v.title)}</a>`).join("") + `</div>`;
-      } }
     h += `<div class="nav-label">Suivi</div>`;
     h += `<a href="#/tableau" data-r="home">${I.home} Tableau de bord</a>`;
     h += `<div class="nav-label">Feuilles Excel</div>`;
@@ -261,7 +258,10 @@ window.AKEED_START = function (D) {
   }
 
   /* ---------- catalogue bornes ---------- */
-  function bvItems(v) { return (v.items || []).map((id) => byId[id]).filter(Boolean); }
+  function bvItems(v) {
+    const auto = v.match ? items.filter((it) => new RegExp(v.match).test(it.ref || "")) : [];
+    return [...new Set(auto.concat((v.items || []).map((id) => byId[id]).filter(Boolean)))];
+  }
   function catItems(c) { return [...new Set(c.variants.flatMap(bvItems))]; }
   function bVideos(it, v) {
     const all = it.media.own.filter((f) => f.kind === "video");
@@ -328,7 +328,7 @@ window.AKEED_START = function (D) {
   }
   /* ---------- statistiques + comparatif (du moins cher au plus cher) ---------- */
   function variantOf(it) {
-    for (const c of ALLCATS) for (const v of c.variants) if ((v.items || []).includes(it.id)) return v;
+    for (const c of ALLCATS) for (const v of c.variants) if (bvItems(v).includes(it)) return v;
     return { prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"] };
   }
   /* prix pour 1 PIÈCE (jamais le total de la quantité demandée) */
@@ -409,7 +409,7 @@ window.AKEED_START = function (D) {
         <section class="hero">
           <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
           <h1>Catalogue bornes Akeed</h1>
-          <p>Les ${BCATS.length} familles (bornes, caisses automatiques, cash deposit, accessoires et périphériques) : modèle, vidéo et prix de chaque fournisseur.</p>
+          <p>${BCATS.length} familles : ${BCATS.map((c) => esc(c.title.toLowerCase())).join(", ")}. Modèles, photos, vidéos et prix de chaque fournisseur.</p>
           <div class="actions">${TCATS.map((c) => `<a class="btn primary" href="#/bornes/${c.id}">${I.tpe} ${esc(c.title)}</a>`).join("")}${D.tpe ? `<a class="btn primary" href="#/tpe">${I.tpe} TPE non bancaires</a>` : ""}${BCATS.map((c) => `<a class="btn" href="#/bornes/${c.id}"><span class="bnum">${esc(c.num)}</span> ${esc(c.title)}</a>`).join("")}</div>
         </section>
         <div class="btiles">${BCATS.map((c) => {
@@ -440,12 +440,8 @@ window.AKEED_START = function (D) {
   const catById = (id) => ALLCATS.find((c) => c.id === id);
   const varItems = (cid, vid) => { const c = catById(cid), v = c && c.variants.find((x) => x.id === vid); return v ? bvItems(v) : []; };
   const uniq = (l) => [...new Set(l)];
-  /* classement des bornes (identifiant = feuille + ligne Excel, voir bornes.js) */
-  const B_INFO = ["f3-r34", "f3-r33", "f3-r32"];   // Topwise SK210 / SK315 / SK321 (kiosks Android sans cash)
-  const B_DEPOT = ["f1-r15"];                      // Diversity DK-BD006 (dépôt/retrait)
-  const B_LIASSE = ["f1-r5"];                      // SNBC BATM-N2200 (dépôt en liasse, comptage, faux billets)
-  const byIds = (ids) => ids.map((id) => byId[id]).filter(Boolean);
-  const bPaiement = () => uniq([].concat(...["multifonction", "mini", "caisse"].map((c) => catItems(catById(c) || { variants: [] })))).filter((it) => ![].concat(B_INFO, B_DEPOT, B_LIASSE).includes(it.id));
+  /* familles de bornes = catégories de bornes.js (hors accessoires, qui ont leur propre entrée) */
+  const bFamilies = () => BCATS.filter((c) => c.id !== "peripheriques");
   /* SoftPOS : seulement les fournisseurs dont on a un document SoftPOS dans le dossier (Nexgo : TAP Solution ; Topwise : accord MPoC) */
   const softposItems = () => items.filter((it) => {
     const f = it.fields.find((x) => /solution softpos/i.test(x.label));
@@ -453,11 +449,8 @@ window.AKEED_START = function (D) {
   });
   const FGROUPS = [
     { id: "bornes", label: "Bornes", title: "Bornes", filters: [
-      { id: "tous", title: "Tous", items: () => uniq([].concat(bPaiement(), byIds(B_INFO), byIds(B_DEPOT), byIds(B_LIASSE))) },
-      { id: "paiement", title: "Borne de paiement", desc: "Bornes multifonction, mini bornes et caisses automatiques (billets, pièces, carte, QR).", items: bPaiement },
-      { id: "info", title: "Borne d'information", desc: "Kiosques tactiles Android sans module cash (écran tactile, imprimante, scanner) : information, commande, libre-service.", items: () => byIds(B_INFO) },
-      { id: "depot", title: "Borne dépôt cash", desc: "Machine de dépôt / retrait d'espèces (billets à l'unité).", items: () => byIds(B_DEPOT) },
-      { id: "liasse", title: "Borne dépôt cash en liasse", desc: "Dépôt de billets en liasse : comptage mixte, détection des faux billets, coffre sécurisé.", items: () => byIds(B_LIASSE) },
+      { id: "tous", title: "Tous", items: () => uniq([].concat(...bFamilies().map(catItems))) },
+      ...BCATS.map((c) => ({ id: c.id, num: c.num, title: c.title, desc: c.desc, cid: c.id, href: "#/bornes/" + c.id, count: () => catItems(c).length, items: () => catItems(c) })),
     ] },
     { id: "tpe", label: "TPE (terminaux de paiement)", title: "TPE", filters: [
       { id: "tous", title: "Tous", items: () => uniq([].concat(varItems("tpe-bancaire", "bancaire"), varItems("peripheriques", "unattended"))) },

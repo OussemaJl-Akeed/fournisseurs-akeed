@@ -102,124 +102,120 @@ window.BORNES = {
     "f3-r7": "assets/photos/f3-r7.jpg",
     "f3-r8": "assets/photos/f3-r8.jpg",
   },
+  // Catégories de bornes : un article est classé automatiquement d'après le début de sa référence ("match"),
+  // et "items" ajoute à la main les articles sans référence borne (feuille-ligne).
   categories: [
     {
-      id: "multifonction",
+      id: "automatisation",
       num: "1",
-      title: "Borne multifonction",
-      desc: "Borne de paiement complète : encaisse les billets et les pièces, rend la monnaie, imprime le ticket et lit les QR codes.",
-      features: ["Lecteur de billets", "Monnayeur (pièces)", "Rendu monnaie", "Imprimante tickets", "Lecteur QR", "Écran tactile"],
+      title: "Automatisation processus",
+      desc: "Bornes multiservices qui automatisent un guichet : paiement, scan de documents et de passeport, impression, visioconférence.",
+      features: ["Libre-service 24/7", "Scanner documents", "Imprimante", "Paiement"],
       variants: [
         {
-          id: "full",
-          title: "Full option",
-          desc: "Billets + pièces + rendu monnaie + imprimante ticket + lecteur QR.",
-          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10"],
+          id: "automatisation",
+          title: "Automatisation processus",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          match: "^BAP",
           items: [
-            "f1-r11", // LKS
-            "f1-r2",  // Chuangli CRT401
-            "f1-r19", // Xishida Cashlogy
-            "f1-r20", // Xishida indoor
-            "f1-r12", // Seelinkin
-            "f1-r9",  // Hongzhou Smart
-            "f1-r13", // TouchWo
-            "f1-r18", // Hongjiali (pas de réponse)
-          ],
-          video: { "f1-r12": "Seelinkin - video borne rendu monnaie billets (20-11).mp4" },
-        },
-        {
-          id: "combine",
-          title: "Full option + combiné téléphonique",
-          desc: "Même borne full option, avec un combiné téléphonique (VoIP / SIP) pour appeler le support.",
-          features: ["Combiné téléphonique"],
-          prices: ["Prix AVEC combiné", "si on achète 1", "si on achète 10"],
-          items: [
-            "f1-r11", // LKS
-            "f1-r2",  // Chuangli CRT401 (combiné inclus)
-            "f1-r10", // LCDKIOSK (écarté : pas de module cash)
           ],
         },
       ],
     },
     {
-      id: "mini",
+      id: "paiement",
       num: "2",
-      title: "Mini borne",
-      desc: "Borne compacte (10 à 16 pouces) de comptoir pour supérettes et petits commerces : encaissement, imprimante ticket et scanner dans un format réduit.",
-      features: ["Format comptoir", "Écran 10\" – 16\"", "Imprimante tickets", "Scanner QR / code-barres", "Windows ou Android"],
+      title: "Borne de paiement",
+      desc: "Bornes et kiosques d'encaissement : billets, pièces, rendu monnaie, carte et QR.",
+      features: ["Billets + pièces", "Rendu monnaie", "Carte / QR", "Ticket"],
       variants: [
         {
-          id: "cash",
-          title: "Mini borne avec cash (billets / pièces)",
-          desc: "Mini borne qui encaisse l'espèces et rend la monnaie.",
-          features: ["Billets + pièces", "Rendu monnaie"],
-          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10"],
+          id: "paiement",
+          title: "Borne de paiement",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          match: "^BP\\d",
           items: [
-            "f1-r3",  // Poling PL-CD101YC01 10.1"
-            "f1-r7",  // Blu-Ray US-K101CB-1
-            "f1-r4",  // Tcang TC-TOUCH-K12 15.6"
-            "f1-r19", // Xishida Cashlogy 15.6"
-            "f1-r20", // Xishida indoor 15.6"
-          ],
-        },
-        {
-          id: "sanscash",
-          title: "Mini borne sans cash (carte / QR)",
-          desc: "Mini kiosk ou borne self-checkout sans module billets / pièces : paiement par TPE, carte ou QR.",
-          prices: ["Prix pour la quantit", "Prix unitaire"],
-          items: [
-            "f3-r51", // WestarPOS CRS001
-            "f3-r34", // Topwise SK210 10.1"
-            "f3-r33", // Topwise SK315 15.6"
-          ],
-        },
-      ],
-    },
-    {
-      id: "caisse",
-      num: "3",
-      title: "Caisse automatique",
-      desc: "Caisse automatique de comptoir (boulangerie, supérette, petit commerce) : le client paie en espèces, la machine encaisse et rend la monnaie (billets + pièces).",
-      features: ["Billets + pièces", "Rendu monnaie", "Recycleur de billets", "Écran client", "Imprimante tickets"],
-      variants: [
-        {
-          id: "caisse",
-          title: "Caisse automatique (boulangerie…)",
-          prices: ["si on achète 1", "si on achète 10"],
-          items: [
-            "f1-r16", // Diversity DK-Z3725 EcoCash
-            "f1-r19", // Xishida Cashlogy
-            "f1-r3",  // Poling 10.1" cash register
-            "f1-r7",  // Blu-Ray US-K101CB-1
-            "f1-r20", // Xishida indoor
           ],
         },
       ],
     },
     {
       id: "deposit",
-      num: "4",
-      title: "Cash deposit",
-      desc: "Machine de dépôt d'espèces : comptage, détection des faux billets, tri par coupure et coffre sécurisé.",
-      features: ["Dépôt de billets en liasse", "Détection faux billets", "Comptage & tri", "Coffre sécurisé"],
+      num: "3",
+      title: "Deposit cash retail",
+      desc: "Machines de dépôt d'espèces pour commerces : comptage, détection des faux billets et coffre sécurisé.",
+      features: ["Dépôt en liasse", "Détection faux billets", "Coffre sécurisé"],
       variants: [
         {
           id: "deposit",
-          title: "Cash deposit",
-          prices: ["si on achète 1", "si on achète 10"],
+          title: "Deposit cash retail",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          match: "^DCR",
           items: [
-            "f1-r15", // Diversity DK-BD006
-            "f1-r5",  // SNBC BATM-N2200
+            "f1-r69",
+            "f1-r70",
+            "f1-r71",
+          ],
+        },
+      ],
+    },
+    {
+      id: "cashout",
+      num: "4",
+      title: "Cash out kiosk",
+      desc: "Bornes de retrait d'espèces avec coffre.",
+      features: ["Distribution de billets", "Coffre", "Code d'accès"],
+      variants: [
+        {
+          id: "cashout",
+          title: "Cash out kiosk",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          match: "^COK",
+          items: [
+          ],
+        },
+      ],
+    },
+    {
+      id: "monnayeur",
+      num: "5",
+      title: "Caisse monnayeur",
+      desc: "Caisses automatiques de comptoir : le client paie en espèces, la machine encaisse et rend la monnaie.",
+      features: ["Billets + pièces", "Rendu monnaie", "Écran client"],
+      variants: [
+        {
+          id: "monnayeur",
+          title: "Caisse monnayeur",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          match: "^CM",
+          items: [
+          ],
+        },
+      ],
+    },
+    {
+      id: "information",
+      num: "6",
+      title: "Borne information publicitaire",
+      desc: "Bornes tactiles et écrans d'affichage pour informer le public et diffuser la publicité.",
+      features: ["Écran tactile", "Affichage dynamique", "Sur pied"],
+      variants: [
+        {
+          id: "information",
+          title: "Borne information publicitaire",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          match: "^BIP",
+          items: [
           ],
         },
       ],
     },
     {
       id: "peripheriques",
-      num: "5",
-      title: "Accessoires & périphériques",
-      desc: "Pièces à ajouter à une borne : imprimantes de tickets (intégrées ou mobiles) et terminaux de paiement « unattended » pour la carte bancaire.",
-      features: ["Imprimantes kiosk 80 mm", "Imprimantes bluetooth", "Terminaux unattended (carte)"],
+      num: "7",
+      title: "Accessoires & périphériques de borne",
+      desc: "Tout ce qui s'ajoute à une borne : imprimantes, terminaux de paiement unattended, modules et composants.",
+      features: ["Imprimantes", "Paiement carte", "Écrans", "Lecteurs & scanners", "Modules cash"],
       variants: [
         {
           id: "imp-kiosk",
@@ -275,6 +271,15 @@ window.BORNES = {
             "f3-r69", // Landi C20 / M20
             "f3-r71", // Morefun MF919
           ],
+        },
+        {
+          id: "modules",
+          title: "Modules & composants",
+          desc: "Écrans tactiles, PC, lecteurs de cartes, pinpad, scanners, recycleurs de billets et coffres.",
+          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
+          novideo: true,
+          match: "^AK-B0(2[4-9]|31|4[1-6])$",
+          items: [],
         },
       ],
     },

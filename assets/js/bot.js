@@ -13,14 +13,17 @@ window.AKEED_BOT = { init(A) {
   const list = (l, max = 8) => `<ul>${l.slice(0, max).map((it) => `<li>${link(it)} — ${usd(it)}</li>`).join("")}</ul>${l.length > max ? `<small>… et ${l.length - max} autres : ouvrez la catégorie dans le menu.</small>` : ""}`;
   const grp = (g, f) => A.fItems(FGROUPS.find((x) => x.id === g), FGROUPS.find((x) => x.id === g).filters.find((x) => x.id === f));
   const CATS = [
-    [/depot.*liasse|liasse/, "bornes", "liasse", "Borne dépôt cash en liasse"],
-    [/depot|deposit/, "bornes", "depot", "Borne dépôt cash"],
-    [/information|info\b|kiosque? tactile/, "bornes", "info", "Borne d'information"],
+    [/depot|deposit|liasse/, "bornes", "deposit", "Deposit cash retail"],
+    [/cash.?out|retrait/, "bornes", "cashout", "Cash out kiosk"],
+    [/monnayeur|caisse automatique/, "bornes", "monnayeur", "Caisse monnayeur"],
+    [/automatisation|processus|multiservice/, "bornes", "automatisation", "Automatisation processus"],
+    [/information|info\b|publicit|affichage|kiosque? tactile/, "bornes", "information", "Borne information publicitaire"],
+    [/accessoire|peripherique|composant/, "bornes", "peripheriques", "Accessoires & périphériques de borne"],
     [/non.?bancaire/, null, null, "TPE non bancaires"],
     [/soft.?pos/, "tpe", "softpos", "Solution Soft POS"],
     [/unattended|non.?surveill|integr/, "tpe", "unattended", "TPE unattended"],
     [/tpe.*bancaire|bancaire/, "tpe", "bancaire", "TPE bancaires"],
-    [/borne|kiosk|caisse automatique/, "bornes", "paiement", "Bornes de paiement"],
+    [/borne|kiosk/, "bornes", "paiement", "Borne de paiement"],
   ];
   const TPEL = (t) => `<li><a href="#/tpe/${esc(t.id)}">${esc(t.brand)} ${esc(String(t.model).split("(")[0].trim())}</a> — ${t.price != null ? `<b>${fmtN(t.price)} USD</b> <small>(${esc(t.incoterm || "")})</small>` : "prix non reçu"}</li>`;
   function answer(q) {
