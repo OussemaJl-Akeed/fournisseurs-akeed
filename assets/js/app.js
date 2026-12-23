@@ -89,7 +89,17 @@ window.AKEED_START = function (D) {
   const TCATS = ALLCATS.filter((c) => c.tpe);    // TPE bancaires
   const allFiles = D.folders.flatMap((f) => f.files.map((x) => Object.assign({ folder: f }, x)));
 
+  function isVisual(x) { return x.kind === "image" || x.kind === "video"; }
+  /* bornes : uniquement les photos / vidéos portant la référence de l'article ; les documents viennent du dossier fournisseur */
   function mediaFor(it) {
+    const m = folderMedia(it);
+    const docs = (l) => l.filter((x) => !isVisual(x));
+    if (it.gallery) return { own: it.gallery.concat(docs(m.own)), other: docs(m.other) };
+    // autres articles : aucune photo « au hasard » quand aucun fichier ne porte le nom du modèle
+    if (m.all) return { own: docs(m.own), other: docs(m.other), all: true };
+    return { own: m.own, other: docs(m.other) };
+  }
+  function folderMedia(it) {
     const f = it.folder && D.folders.find((x) => x.id === it.folder);
     if (!f) return { own: [], other: [] };
     const hit = (x, toks) => toks.some((t) => norm(x.name).replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));

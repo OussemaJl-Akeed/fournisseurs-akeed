@@ -45,6 +45,12 @@ FOLDER_KEYS = [
     ("eprinter", "eprinter"),
     ("masung", "masung"), ("kytronics", "kytronics"), ("hpti", "hpti"),
     ("beiyang", "beiyang"), ("rexod", "rexod"),
+    ("tcang", "tcang"), ("xishida", "xishida"), ("hongjiali", "hongjiali"),
+    ("xingtongda", "xtd"), ("creator", "creator"), ("cashway", "cashway"),
+    ("wisecard", "wisecard"), ("feitian", "feitian"), ("expofarm", "expofarm"),
+    ("cash protect", "expofarm"), ("grg", "grg"), ("hdfocus", "hdfocus"),
+    ("aiyos", "aiyos"), ("uniview", "univiewlcdisplay"), ("electron", "elc electron"),
+    ("kiosksfactory", "jieyang"), ("jieyang", "jieyang"), ("kaimingyang", "kmy"),
 ]
 
 STATUS = {
@@ -75,7 +81,9 @@ def copy_data():
                     return dst
                 raise
         shutil.copytree(SRC_DIR, DST_DIR, dirs_exist_ok=True, copy_function=_cp,
-                        ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db'))
+                        ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db',
+                            # jamais sur le site public : captures de conversations/profils, NDA signé, image hors sujet
+                            '*capture*recupere 23-12*', 'Seelinkin - image *', 'Sunmi - image 2 (WhatsApp*', '*NDA*', 'Diversity - Nancy 1 (Alibaba 23-12).jpg'))
     if SRC_XLSX.exists():
         shutil.copy2(SRC_XLSX, DST_XLSX)
     if SRC_TPE.exists():
@@ -171,6 +179,26 @@ def assign_refs(title, prefix, hdr, ref_col, rows_refs):
     REFS[title] = {"hdr": hdr, "col": ref_col, "rows": {str(r): v for r, v in out.items()}}
     (SITE / "outils" / "refs.json").write_text(json.dumps(REFS, ensure_ascii=False, indent=1), encoding="utf-8")
     return out
+
+
+REF_MEDIA = DATA / "Photos_par_reference"   # photos / vidéos triées à la main, nommées « RÉFÉRENCE - catégorie - n.ext »
+REF_BORNE = re.compile(r"^(BAP|BP|DCR|COK|CM|BIP)\d{3}$")
+
+
+def add_galleries(sheets):
+    """Chaque article borne ne montre que les fichiers portant SA référence (BAP001 -> « BAP001 - … »)."""
+    by_ref = {}
+    if REF_MEDIA.exists():
+        for f in sorted(REF_MEDIA.iterdir(), key=lambda f: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", f.name)]):
+            if f.is_file() and kind(f) in ("image", "video"):
+                by_ref.setdefault(f.name.split(" - ")[0], []).append(f)
+    for sh in sheets:
+        for it in sh["items"]:
+            if not REF_BORNE.match(it["ref"]):
+                continue
+            it["gallery"] = [{"name": f.name, "title": f.stem, "sub": "", "kind": kind(f),
+                              "url": url(f.relative_to(SITE)), "size": f.stat().st_size}
+                             for f in by_ref.get(it["ref"], [])]
 
 
 def extract_sheets(folders):
@@ -562,6 +590,7 @@ def main():
     copy_data()
     folders = scan_folders()
     sheets = extract_sheets(folders)
+    add_galleries(sheets)
     tpe = extract_tpe(folders)
     # photo de repli : couverture TPE de la meme marque (Centerm, Topwise, HPRT, Westarpos...)
     covers = {_norm(t["brand"])[:6]: t["cover"] for t in tpe.get("suppliers", []) if t.get("cover")}
