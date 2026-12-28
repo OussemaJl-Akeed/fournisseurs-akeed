@@ -136,7 +136,7 @@ window.AKEED_START = function (D) {
         const key = g.id === "bornes" ? "borne-" + f.id : f.href ? "tpe-list" : "cat-" + g.id + "-" + f.id;
         h += `<a href="${f.href || "#/cat/" + g.id + "/" + f.id}" data-r="${key}">${f.num ? `<span class="bnum">${esc(f.num)}</span> ` : ""}${esc(f.title)} <span class="count">${f.count ? f.count() : fItems(g, f).length}</span></a>`;
         const c = g.id === "bornes" && catById(f.id);
-        if (c && c.variants.length > 1) h += `<div class="sub" data-sub="b-${c.id}">` + c.variants.map((v) => `<a href="#/bornes/${c.id}/${v.id}" data-r="bv-${c.id}-${v.id}">${esc(v.title)}</a>`).join("") + `</div>`;
+        if (c && c.variants.length > 1) h += `<div class="sub" data-sub="b-${c.id}">` + c.variants.map((v) => `<a href="#/bornes/${c.id}/${v.id}" data-r="bv-${c.id}-${v.id}">${esc(v.title)} <span class="count">${bvItems(v).filter((i) => !i.ecarte).length}</span></a>`).join("") + `</div>`;
       });
     });
     h += `<div class="nav-label">Suivi</div>`;
@@ -154,7 +154,7 @@ window.AKEED_START = function (D) {
   const groupTitle = (t) => t.split(/ – https?:/)[0].replace(/\s+–\s+contacté.*$/i, "").replace(/\s+–\s+pas encore.*$/i, "");
   function setActive(key, sheet) {
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", !!(a.dataset.r === key || (sheet && a.dataset.r === "sheet-" + sheet && !key.startsWith("grp")))));
-    document.querySelectorAll("#nav .sub").forEach((s) => (s.style.display = s.dataset.sub === sheet ? "" : "none"));
+    document.querySelectorAll("#nav .sub").forEach((s) => (s.style.display = s.dataset.sub === sheet || s.dataset.sub === "b-peripheriques" ? "" : "none"));
   }
   const crumbs = (arr) => ($("#crumbs").innerHTML = arr.map((c, i) => (i < arr.length - 1 && c[1] ? `<a href="${c[1]}">${esc(c[0])}</a>` : `<b>${esc(c[0])}</b>`)).join('<span class="sep">/</span>'));
 
@@ -305,6 +305,18 @@ window.AKEED_START = function (D) {
       </div></div>`;
   }
   function featChips(list, cls = "") { return list && list.length ? `<div class="bfeats ${cls}">${list.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""; }
+  /* cartes des sous-catégories (accessoires & périphériques) */
+  function subTiles(c) {
+    if (c.variants.length < 2) return "";
+    return section("Sous-catégories", c.variants.length) + `<div class="btiles subtiles">${c.variants.map((v) => {
+      const its = bvItems(v).filter((i) => !i.ecarte);
+      const pics = its.filter((i) => i.cover).slice(0, 3);
+      return `<a class="card btile" href="#/bornes/${c.id}/${v.id}">
+        <div class="bt-top"><h3>${esc(v.title)}</h3></div>
+        <div class="bt-pics">${pics.length ? pics.map((i) => `<img loading="lazy" src="${i.cover}" alt="">`).join("") : `<div class="ph">${I.box}</div>`}</div>
+        <div class="bt-foot"><span>${its.length} modèle${its.length > 1 ? "s" : ""}</span><span class="go">Voir ${I.arrow}</span></div>
+      </a>`; }).join("")}</div>`;
+  }
   function variantBlock(c, v, showTitle) {
     const list = bvItems(v);
     const act = list.filter((it) => !it.ecarte), out = list.filter((it) => it.ecarte);
@@ -431,7 +443,7 @@ window.AKEED_START = function (D) {
     setActive(v ? `bv-${c.id}-${v.id}` : "borne-" + c.id, "b-" + c.id);
     crumbs([["Catalogue bornes", "#/"], [c.title, v ? "#/bornes/" + c.id : null]].concat(v ? [[v.title]] : []));
     const tabs = c.variants.length > 1 ? `<div class="toolbar"><a class="filter ${!v ? "on" : ""}" href="#/bornes/${c.id}" style="text-decoration:none">Tous les modèles</a>${c.variants.map((x) => `<a class="filter ${v === x ? "on" : ""}" href="#/bornes/${c.id}/${x.id}" style="text-decoration:none">${esc(x.title)} <span class="n">${bvItems(x).filter((i) => !i.ecarte).length}</span></a>`).join("")}</div>` : "";
-    view.innerHTML = `<div class="bcat">${catHead(c)}</div>${compareBlock(v ? bvItems(v) : catItems(c))}${tabs}
+    view.innerHTML = `<div class="bcat">${catHead(c)}</div>${v ? tabs : subTiles(c)}${compareBlock(v ? bvItems(v) : catItems(c))}
       ${(v ? [v] : c.variants).map((x) => variantBlock(c, x, c.variants.length > 1)).join("")}`;
     bindRows();
   }

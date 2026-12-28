@@ -219,10 +219,11 @@ window.BORNES = {
       variants: [
         {
           id: "imp-kiosk",
-          title: "Imprimantes kiosk (intégrées 80 mm)",
-          desc: "Imprimante thermique intégrée dans la borne, avec coupeur automatique.",
-          prices: ["Prix pour la quantit", "Prix unitaire"],
+          title: "Imprimantes kiosk (intégrées)",
+          desc: "Imprimantes thermiques à intégrer dans la borne (60 et 80 mm).",
+          prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
           novideo: true,
+          match: "^AK-B0(25|41|42)$",
           items: [
             "f3-r41", // Xprinter XP-MP802C
             "f3-r42", // Xprinter XP-MP803C
@@ -255,7 +256,7 @@ window.BORNES = {
         },
         {
           id: "unattended",
-          title: "Terminaux de paiement unattended (carte)",
+          title: "Paiement carte unattended",
           desc: "Lecteur de carte bancaire / NFC à intégrer dans la borne (sans opérateur).",
           prices: ["Prix pour la quantit", "Prix unitaire"],
           novideo: true,
@@ -282,12 +283,21 @@ window.BORNES = {
           items: [],
         },
         {
+          id: "ecrans",
+          title: "Écrans tactiles",
+          desc: "Écrans tactiles à encastrer dans la borne.",
+          prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
+          novideo: true,
+          match: "^AK-B024$",
+          items: [],
+        },
+        {
           id: "mini-pc",
           title: "Mini PC",
           desc: "PC industriels sans ventilateur, avec ports COM pour les périphériques.",
           prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
           novideo: true,
-          match: "^AK-B05[3-5]$",
+          match: "^AK-B0(27|5[3-5])$",
           items: [],
         },
         {
@@ -300,12 +310,21 @@ window.BORNES = {
           items: [],
         },
         {
+          id: "lecteurs-cartes",
+          title: "Lecteurs de cartes",
+          desc: "Lecteurs de cartes IC / RFID / magnétiques à encastrer.",
+          prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
+          novideo: true,
+          match: "^AK-B026$",
+          items: [],
+        },
+        {
           id: "card-dispensers",
           title: "Card dispensers",
           desc: "Distributeurs de cartes IC / RFID pour borne.",
           prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
           novideo: true,
-          match: "^AK-B0(58|59|60|61)$",
+          match: "^AK-B0(31|58|59|60|61)$",
           items: [],
         },
         {
@@ -314,7 +333,7 @@ window.BORNES = {
           desc: "Lecteurs passeport / carte ID et scanners QR à encastrer.",
           prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
           novideo: true,
-          match: "^AK-B06[2-6]$",
+          match: "^AK-B0(29|43|6[2-6])$",
           items: [],
         },
         {
@@ -341,25 +360,16 @@ window.BORNES = {
           desc: "Pinpad chiffré et claviers inox pour borne.",
           prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
           novideo: true,
-          match: "^AK-B07[12]$",
+          match: "^AK-B0(28|7[12])$",
           items: [],
         },
         {
           id: "billets-pieces",
-          title: "Billets & pièces",
-          desc: "Lecteurs et recycleurs de billets, monnayeurs (compatibilité TND à confirmer).",
+          title: "Billets, pièces & coffres",
+          desc: "Lecteurs et recycleurs de billets, monnayeurs et coffres (compatibilité TND à confirmer).",
           prices: ["Prix pour la quantit", "Prix unitaire", "si on achète 1", "si on achète 10"],
           novideo: true,
-          match: "^AK-B07[3-5]$",
-          items: [],
-        },
-        {
-          id: "modules",
-          title: "Modules & composants",
-          desc: "Écrans tactiles, PC, lecteurs de cartes, pinpad, scanners, recycleurs de billets et coffres.",
-          prices: ["Prix SANS combiné", "si on achète 1", "si on achète 10", "Prix pour la quantit", "Prix unitaire"],
-          novideo: true,
-          match: "^AK-B0(2[4-9]|31|4[1-6])$",
+          match: "^AK-B0(4[4-6]|7[3-5])$",
           items: [],
         },
       ],

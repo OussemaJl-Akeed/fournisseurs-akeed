@@ -56,6 +56,7 @@ h1,h2,h3{margin:0;line-height:1.25}
 .nav a.active .count{background:var(--blue);color:#fff}
 .nav .sub{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:6px}
 .nav .sub a{font-size:12.8px;padding:6px 10px;color:var(--muted)}
+.nav .sub a .count{font-size:10.5px;padding:0 7px}
 .nav .sub a.active{background:transparent;color:var(--blue-2)}
 .sidebar-foot{padding:14px 16px 18px;border-top:1px solid var(--line)}
 .btn-excel{display:flex;align-items:center;gap:8px;justify-content:center;background:var(--green-soft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent);border-radius:10px;padding:9px 10px;font-weight:700;font-size:13px;text-decoration:none}
@@ -300,6 +301,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--blue-2);padding:
 .hero .bnum{background:rgba(255,255,255,.9);color:var(--blue)}
 .btiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px}
 .btile{display:flex;flex-direction:column;gap:12px;padding:18px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.subtiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
 .btile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);text-decoration:none}
 .bt-top{display:flex;align-items:center;gap:12px}
 .bt-top h3{font-size:18px;font-weight:800}
