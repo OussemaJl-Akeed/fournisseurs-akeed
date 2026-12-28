@@ -83,7 +83,7 @@ def copy_data():
         shutil.copytree(SRC_DIR, DST_DIR, dirs_exist_ok=True, copy_function=_cp,
                         ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db',
                             # jamais sur le site public : captures de conversations/profils, NDA signé, image hors sujet
-                            '*capture*recupere 23-12*', 'Seelinkin - image *', 'Sunmi - image 2 (WhatsApp*', '*NDA*', 'Diversity - Nancy 1 (Alibaba 23-12).jpg'))
+                            '*capture*recupere 23-12*', 'Seelinkin - image *', 'Sunmi - image 2 (WhatsApp*', '*NDA*', 'Catch317C*', 'Diversity - Nancy 1 (Alibaba 23-12).jpg'))
     if SRC_XLSX.exists():
         shutil.copy2(SRC_XLSX, DST_XLSX)
     if SRC_TPE.exists():
