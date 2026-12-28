@@ -53,7 +53,7 @@ FOLDER_KEYS = [
     ("kiosksfactory", "jieyang"), ("jieyang", "jieyang"), ("kaimingyang", "kmy"),
     # accessoires de borne (28/12)
     ("ttce", "ttce"), ("syncotek", "syncotek"), ("hampo", "hampo"), ("sharevdi", "sharevdi"), ("hystou", "hystou"), ("siniwo", "siniwo"), ("j&r technology", "j&r technology"),
-    ("rakinda", "rakinda"), ("xtiot", "xtiot"), ("hfsecurity", "hfsecurity"), ("haveways", "haveways"), ("eloam", "eloam"), ("keyu", "keyu"), ("davo", "davo"),
+    ("rakinda", "rakinda"), ("xtiot", "xtiot"), ("hfsecurity", "hfsecurity"), ("haveways", "haveways"), ("eloam", "eloam"), ("keyu", "keyu"), ("davo", "davo"), ("innovative technology", "innovative technology"), ("crane payment", "crane payment"), ("smarttec", "smarttec"), ("ribao", "ribao"), ("south automation", "south automation"),
     ("elp (", "elp (sales"), ("ict - ", "ict (sales"),
 ]
 
@@ -155,6 +155,10 @@ def folder_for(name: str, folders):
                 if fk in f["folder"].lower():
                     return f["id"]
     return None
+
+
+# articles dont le nom de modèle ne suffit pas pour retrouver leurs fichiers (réf -> mots présents dans le nom du fichier)
+EXTRA_TOKENS = {"AK-B076": ["smart coin"], "AK-B081": ["dm-610"]}
 
 
 def model_tokens(product: str):
@@ -345,6 +349,7 @@ def extract_sheets(folders):
                            [(it["row"], str(ws.cell(it["row"], col["ref"]).value or "").strip() if "ref" in col else "") for it in items])
         for it in items:
             it["ref"] = rmap[it["row"]]
+            it["tokens"] = it["tokens"] + EXTRA_TOKENS.get(it["ref"], [])
         sheets.append({"id": sid, "title": ws.title, "groups": groups, "items": items, "legend": legend})
     # la feuille « Devis Khatib » n'a pas de photos : on reprend celle du même fournisseur dans les autres feuilles
     by_sup = {}
