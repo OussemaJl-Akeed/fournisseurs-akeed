@@ -49,7 +49,7 @@ FOLDER_KEYS = [
     ("xingtongda", "xtd"), ("creator", "creator"), ("cashway", "cashway"),
     ("wisecard", "wisecard"), ("feitian", "feitian"), ("expofarm", "expofarm"),
     ("cash protect", "expofarm"), ("grg", "grg"), ("hdfocus", "hdfocus"),
-    ("aiyos", "aiyos"), ("uniview", "univiewlcdisplay"), ("electron", "elc electron"),
+    ("aiyos", "aiyos"), ("uniview", "univiewlcdisplay"), ("electron technology co", "elc electron"), ("morefun", "morefun"), ("julong", "julong"),
     ("kiosksfactory", "jieyang"), ("jieyang", "jieyang"), ("kaimingyang", "kmy"),
 ]
 
