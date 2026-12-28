@@ -51,6 +51,10 @@ FOLDER_KEYS = [
     ("cash protect", "expofarm"), ("grg", "grg"), ("hdfocus", "hdfocus"),
     ("aiyos", "aiyos"), ("uniview", "univiewlcdisplay"), ("electron technology co", "elc electron"), ("morefun", "morefun"), ("julong", "julong"),
     ("kiosksfactory", "jieyang"), ("jieyang", "jieyang"), ("kaimingyang", "kmy"),
+    # accessoires de borne (28/12)
+    ("ttce", "ttce"), ("syncotek", "syncotek"), ("hampo", "hampo"), ("sharevdi", "sharevdi"), ("hystou", "hystou"), ("siniwo", "siniwo"), ("j&r technology", "j&r technology"),
+    ("rakinda", "rakinda"), ("xtiot", "xtiot"), ("hfsecurity", "hfsecurity"), ("haveways", "haveways"), ("eloam", "eloam"), ("keyu", "keyu"), ("davo", "davo"),
+    ("elp (", "elp (sales"), ("ict - ", "ict (sales"),
 ]
 
 STATUS = {
@@ -62,6 +66,16 @@ STATUS = {
 
 def url(rel: Path) -> str:
     return "/".join(quote(p, safe="") for p in rel.as_posix().split("/"))
+
+
+def est_nda(nom: str) -> bool:
+    """Accord de confidentialité (NDA) : jamais sur le site public. « Rakinda » et « anti-vandale » ne sont pas des NDA."""
+    return "NDA" in nom or bool(re.search(r"(?<![a-z])nda", nom, re.I))
+
+
+def _ignorer(*motifs):
+    base = shutil.ignore_patterns(*motifs)
+    return lambda d, noms: set(base(d, noms)) | {n for n in noms if est_nda(n)}
 
 
 def copy_data():
@@ -81,9 +95,9 @@ def copy_data():
                     return dst
                 raise
         shutil.copytree(SRC_DIR, DST_DIR, dirs_exist_ok=True, copy_function=_cp,
-                        ignore=shutil.ignore_patterns('~$*', 'desktop.ini', 'Thumbs.db',
+                        ignore=_ignorer('~$*', 'desktop.ini', 'Thumbs.db',
                             # jamais sur le site public : captures de conversations/profils, NDA signé, image hors sujet
-                            '*capture*recupere 23-12*', 'Seelinkin - image *', 'Sunmi - image 2 (WhatsApp*', '*NDA*', 'Catch317C*', 'Diversity - Nancy 1 (Alibaba 23-12).jpg'))
+                            '*capture*recupere 23-12*', 'Seelinkin - image *', 'Sunmi - image 2 (WhatsApp*', 'Catch317C*', 'Diversity - Nancy 1 (Alibaba 23-12).jpg'))
     if SRC_XLSX.exists():
         shutil.copy2(SRC_XLSX, DST_XLSX)
     if SRC_TPE.exists():
