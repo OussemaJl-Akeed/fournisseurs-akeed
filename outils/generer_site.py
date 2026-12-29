@@ -49,7 +49,7 @@ FOLDER_KEYS = [
     ("xingtongda", "xtd"), ("creator", "creator"), ("cashway", "cashway"),
     ("wisecard", "wisecard"), ("feitian", "feitian"), ("expofarm", "expofarm"),
     ("cash protect", "expofarm"), ("grg", "grg"), ("hdfocus", "hdfocus"),
-    ("aiyos", "aiyos"), ("uniview", "univiewlcdisplay"), ("electron technology co", "elc electron"), ("morefun", "morefun"), ("julong", "julong"),
+    ("aiyos", "aiyos"), ("uniview", "univiewlcd.com"), ("electron technology co", "elc electron"), ("morefun", "morefun"), ("julong", "julong"),
     ("kiosksfactory", "jieyang"), ("jieyang", "jieyang"), ("kaimingyang", "kmy"),
     # accessoires de borne (28/12)
     ("ttce", "ttce"), ("syncotek", "syncotek"), ("hampo", "hampo"), ("sharevdi", "sharevdi"), ("hystou", "hystou"), ("siniwo", "siniwo"), ("j&r technology", "j&r technology"),
@@ -158,7 +158,9 @@ def folder_for(name: str, folders):
 
 
 # articles dont le nom de modèle ne suffit pas pour retrouver leurs fichiers (réf -> mots présents dans le nom du fichier)
-EXTRA_TOKENS = {"AK-B076": ["smart coin"], "AK-B081": ["dm-610"]}
+EXTRA_TOKENS = {"AK-B076": ["smart coin"], "AK-B081": ["dm-610"], "AK-B051": ["usb-1484", "boitier metal camera"], "AK-B053": ["k8-f24"],
+                "AK-B056": ["a01 combine"], "AK-B064": ["lv4300y", "rd4500r"], "AK-B066": ["xt2010"], "AK-B069": ["yf0501"],
+                "AK-B070": ["s1500c"], "AK-B071": ["ky3688h", "ky-pc-n"], "AK-B072": ["d-8635g", "d-8204b"]}
 
 
 def model_tokens(product: str):
