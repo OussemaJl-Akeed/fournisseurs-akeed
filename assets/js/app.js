@@ -125,9 +125,9 @@ window.AKEED_START = function (D) {
 
   /* ---------- sidebar ---------- */
   function buildNav() {
-    let h = D.tpe ? `<a class="nav-tpe" href="#/tpe" data-r="tpe">${I.tpe}<span><small>Demande de Khatib</small>TPE non bancaires</span></a>` : "";
-    const KS = D.sheets.find((s) => /khatib/i.test(s.title));
-    if (KS) h += `<a class="nav-devis" href="#/feuille/${KS.id}" data-r="sheet-${KS.id}">${I.sheet}<span><small>Demande de Khatib</small>Devis Khatib · composants (${KS.items.length})</span></a>`;
+    let h = D.tpe ? `<a class="nav-tpe" href="#/tpe" data-r="tpe">${I.tpe}<span><small>Demande Paypos</small>TPE non bancaires</span></a>` : "";
+    const KS = D.sheets.find((s) => /^devis composants$/i.test(s.title));
+    if (KS) h += `<a class="nav-devis" href="#/feuille/${KS.id}" data-r="sheet-${KS.id}">${I.sheet}<span><small>Demande Paypos</small>Devis composants de borne (${KS.items.length})</span></a>`;
     h += `<a class="nav-devis" href="#/devis" data-r="devis">${I.devis}<span><small>Paypos</small>Créer un devis (PDF)</span></a>`;
     FGROUPS.forEach((g) => {
       h += `<div class="nav-label"${g.id === "tpe" ? ' style="padding-top:4px"' : ""}>${esc(g.label)}</div>`;
@@ -680,12 +680,12 @@ const state = { status: "all", mode: "cards", q: "" };
   }
   function vNotFound() { view.innerHTML = `<div class="empty">Page introuvable. <a href="#/">Retour à l'accueil</a></div>`; }
 
-  /* ---------- Demande de Khatib : TPE non bancaires ---------- */
+  /* ---------- Demande Paypos : TPE non bancaires ---------- */
   const T = D.tpe;
   const devisBanner = () => `<a class="devis-banner" href="#/devis">${I.devis}<span><b>Créer un devis Paypos</b><small>Quantités 100 / 200 / 300, prix modifiables, export PDF identique au modèle</small></span><em>Ouvrir ${I.arrow}</em></a>`;
   const tpeBanner = () => (T ? `<a class="tpe-banner" href="#/tpe">
       <div class="tb-ic">${I.tpe}</div>
-      <div class="tb-txt"><span class="tb-tag">Demande de Khatib</span><b>TPE non bancaires</b><small>${T.suppliers.length} fournisseurs · prix, code SH, packing, batterie, devis et documents — tout au même endroit</small></div>
+      <div class="tb-txt"><span class="tb-tag">Demande Paypos</span><b>TPE non bancaires</b><small>${T.suppliers.length} fournisseurs · prix, code SH, packing, batterie, devis et documents — tout au même endroit</small></div>
       <div class="tb-go">Ouvrir ${I.arrow}</div></a>` : "") + devisBanner();
   const fmtN = (v, d = 2) => (v === null || v === undefined || v === "" || isNaN(+v) ? "—" : (+v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }));
   const fmtI = (v) => (v === null || v === undefined || v === "" || isNaN(+v) ? "—" : (+v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }));
@@ -764,7 +764,7 @@ const state = { status: "all", mode: "cards", q: "" };
   }
   function vTpe(jump) {
     setActive("tpe");
-    crumbs([["Catalogue bornes", "#/"], ["Demande de Khatib · TPE non bancaires"]]);
+    crumbs([["Catalogue bornes", "#/"], ["Demande Paypos · TPE non bancaires"]]);
     currentList = [];
     if (!T) { view.innerHTML = `<div class="empty">Les données TPE non bancaires ne sont pas encore dans le site. Lancez « Mettre a jour le site.bat ».</div>`; return; }
     const S = T.suppliers;
@@ -802,7 +802,7 @@ const state = { status: "all", mode: "cards", q: "" };
     view.innerHTML = `
       <section class="hero tpe-hero">
         <img class="hero-icon" src="assets/img/icon-akeed.png" alt="">
-        <span class="tb-tag">Demande de Khatib</span>
+        <span class="tb-tag">Demande Paypos</span>
         <h1>TPE non bancaires — 500 pièces</h1>
         <p>Terminaux de paiement Android <b>non bancaires</b> : pour chaque fournisseur, le prix, le code douane (SH), le packing, la batterie (MSDS / UN38.3), la garantie et tous les documents. Cliquez sur une ligne pour aller à la fiche complète.</p>
         <div class="actions">

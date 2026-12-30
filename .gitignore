@@ -6,3 +6,5 @@ desktop.ini
 outils/.motdepasse
 assets/js/data.js
 outils/devis_assets/
+outils/noms_masques.json
+outils/.cache_docs_bancaires.json

@@ -10,7 +10,7 @@ Changer le mot de passe :  python outils\\generer_site.py --nouveau-mot-de-passe
 Le mot de passe est gardé seulement sur ce PC (outils\\.motdepasse), jamais envoyé sur GitHub.
 Prod by Oussema Jl
 """
-import base64, getpass, json, os, re, shutil, sys
+import base64, getpass, io, json, os, re, shutil, sys, zipfile
 from pathlib import Path
 from urllib.parse import quote
 import openpyxl
@@ -23,7 +23,7 @@ DATA = SITE / "data"
 DST_DIR = DATA / "Fournisseurs_Bornes_Multifonction"
 DST_XLSX = DATA / "Fournisseurs_Bornes_Multifonction.xlsx"
 EXCEL_IMG = SITE / "assets" / "excel"
-# demande de Khatib : TPE non bancaires (tableau Proforma)
+# TPE non bancaires (tableau Proforma)
 SRC_TPE = DESKTOP / "Proforma_TPE_non_bancaires_30-11-2026.xlsx"
 DST_TPE = DATA / "Proforma_TPE_non_bancaires.xlsx"
 PWD_FILE = SITE / "outils" / ".motdepasse"
@@ -73,9 +73,87 @@ def est_nda(nom: str) -> bool:
     return "NDA" in nom or bool(re.search(r"(?<![a-z])nda", nom, re.I))
 
 
+# --- noms à ne jamais montrer sur le site (règles dans outils/noms_masques.json, fichier local non publié) ---
+MASQUES = [(re.compile(a, re.I), b) for a, b in
+           json.loads((SITE / "outils" / "noms_masques.json").read_text(encoding="utf-8"))["regles"]]
+
+
+def masquer(s: str) -> str:
+    for rx, b in MASQUES:
+        s = rx.sub(b, s)
+    return s
+
+
+def copier_excel_masque(src: Path, dst: Path):
+    """Copie le tableau vers data\\ (téléchargeable sur le site) en masquant les noms ; l'original n'est pas touché."""
+    with zipfile.ZipFile(src) as zi, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zo:
+        for it in zi.infolist():
+            b = zi.read(it.filename)
+            if it.filename.endswith((".xml", ".rels", ".vml")):
+                b = masquer(b.decode("utf-8")).encode("utf-8")
+            zo.writestr(it, b)
+
+
+# --- documents avec coordonnées bancaires : jamais dans data\\ (publié sans chiffrement) ---
+RX_BANQUE = [re.compile(x, re.I) for x in (
+    r"\bswift\b|\bIBAN\b|\bBIC\b", r"beneficiary|bénéficiaire",
+    r"bank\s*(name|address|account|information|details|code)", r"(account|a/c)\s*(no\b|number|n°|#|:)")]
+CACHE_BANQUE = SITE / "outils" / ".cache_docs_bancaires.json"
+_cache = json.loads(CACHE_BANQUE.read_text(encoding="utf-8")) if CACHE_BANQUE.exists() else {}
+EXCLUS_BANQUE = []
+
+
+def _texte_doc(nom: str, b: bytes) -> str:
+    e = nom.lower().rsplit(".", 1)[-1]
+    if e == "pdf":
+        import pymupdf
+        pymupdf.TOOLS.mupdf_display_errors(False)
+        with pymupdf.open(stream=b, filetype="pdf") as d:
+            return "\n".join(p.get_text() for p in d)
+    if e in ("xlsx", "xlsm", "docx", "pptx"):
+        with zipfile.ZipFile(io.BytesIO(b)) as z:
+            return " ".join(re.sub(r"<[^>]+>", "", re.sub(r"</w:p>|</si>|</a:p>", "\n", z.read(n).decode("utf-8", "ignore")))
+                            for n in z.namelist() if n.endswith(".xml"))
+    if e in ("xls", "doc", "txt", "eml", "csv", "rtf", "htm", "html"):
+        return b.decode("latin1") + b.decode("utf-16le", "ignore") + b[1:].decode("utf-16le", "ignore")
+    return ""
+
+
+def _a_banque(nom: str, b: bytes) -> bool:
+    if nom.lower().endswith(".zip"):
+        with zipfile.ZipFile(io.BytesIO(b)) as z:
+            return any(_a_banque(n, z.read(n)) for n in z.namelist()
+                       if n.lower().endswith((".pdf", ".xlsx", ".docx", ".xls", ".doc", ".zip")))
+    t = _texte_doc(nom, b)
+    return sum(1 for rx in RX_BANQUE if rx.search(t)) >= 2
+
+
+def est_bancaire(f: Path) -> bool:
+    if f.suffix.lower() not in (".pdf", ".xlsx", ".xlsm", ".docx", ".pptx", ".xls", ".doc", ".txt", ".eml", ".csv", ".rtf", ".htm", ".html", ".zip"):
+        return False
+    st = f.stat()
+    k = "%s|%d|%d" % (f.relative_to(SRC_DIR).as_posix(), st.st_size, int(st.st_mtime))
+    if k not in _cache:
+        try:
+            _cache[k] = _a_banque(f.name, f.read_bytes())
+        except Exception as x:
+            print("  (document illisible, vérifier à la main) :", f.name, "-", x)
+            return False
+    return _cache[k]
+
+
 def _ignorer(*motifs):
     base = shutil.ignore_patterns(*motifs)
-    return lambda d, noms: set(base(d, noms)) | {n for n in noms if est_nda(n)}
+
+    def f(d, noms):
+        out = set(base(d, noms)) | {n for n in noms if est_nda(n)}
+        for n in noms:
+            p = Path(d) / n
+            if n not in out and p.is_file() and est_bancaire(p):
+                EXCLUS_BANQUE.append(p.relative_to(SRC_DIR).as_posix())
+                out.add(n)
+        return out
+    return f
 
 
 def copy_data():
@@ -98,10 +176,18 @@ def copy_data():
                         ignore=_ignorer('~$*', 'desktop.ini', 'Thumbs.db',
                             # jamais sur le site public : captures de conversations/profils, NDA signé, image hors sujet
                             '*capture*recupere 23-12*', 'Seelinkin - image *', 'Sunmi - image 2 (WhatsApp*', 'Catch317C*', 'Diversity - Nancy 1 (Alibaba 23-12).jpg'))
+        CACHE_BANQUE.write_text(json.dumps(_cache, ensure_ascii=False), encoding="utf-8")
+        for f in sorted(DST_DIR.rglob("*"), key=lambda p: -len(p.parts)):   # noms de fichiers / dossiers
+            if masquer(f.name) != f.name:
+                f.rename(f.with_name(masquer(f.name)))
+        if EXCLUS_BANQUE:
+            print("Documents avec coordonnées bancaires, gardés hors du site :")
+            for n in EXCLUS_BANQUE:
+                print("  -", n)
     if SRC_XLSX.exists():
-        shutil.copy2(SRC_XLSX, DST_XLSX)
+        copier_excel_masque(SRC_XLSX, DST_XLSX)
     if SRC_TPE.exists():
-        shutil.copy2(SRC_TPE, DST_TPE)
+        copier_excel_masque(SRC_TPE, DST_TPE)
 
 
 def kind(p: Path) -> str:
@@ -158,8 +244,8 @@ def folder_for(name: str, folders):
 
 
 # articles dont le nom de modèle ne suffit pas pour retrouver leurs fichiers (réf -> mots présents dans le nom du fichier)
-EXTRA_TOKENS = {"AK-B076": ["smart coin"], "AK-B081": ["dm-610"], "AK-B051": ["usb-1484", "boitier metal camera"], "AK-B053": ["k8-f24"],
-                "AK-B056": ["a01 combine"], "AK-B064": ["lv4300y", "rd4500r"], "AK-B066": ["xt2010"], "AK-B069": ["yf0501"],
+EXTRA_TOKENS = {"AK-B068": ["yhn102"], "AK-B060": ["k100-3"], "AK-B076": ["smart coin"], "AK-B081": ["dm-610"], "AK-B051": ["usb-1484", "boitier metal camera"], "AK-B053": ["k8-f24", "f24-7505", "f17h-n150"],
+                "AK-B056": ["a01 combine", "a01+d04"], "AK-B064": ["lv4300y", "rd4500r"], "AK-B066": ["xt2010"], "AK-B069": ["yf0501", "yfa501"],
                 "AK-B070": ["s1500c"], "AK-B071": ["ky3688h", "ky-pc-n"], "AK-B072": ["d-8635g", "d-8204b"]}
 
 
@@ -177,7 +263,7 @@ def model_tokens(product: str):
 
 
 REFS = {}   # {titre de feuille: {"hdr": ligne d'en-tête, "col": colonne « Référence », "rows": {ligne: référence}}}
-REF_PREFIX = {"bornes multifonction": "B", "pos & imprimantes": "P", "pos - autres fournisseurs": "A", "devis khatib": "K",
+REF_PREFIX = {"bornes multifonction": "B", "pos & imprimantes": "P", "pos - autres fournisseurs": "A", "devis composants": "K",
               "tableau 1 - pos": "Q", "tableau 2 - imprimantes": "R", "archive anciennes infos": "X"}
 
 
@@ -226,7 +312,7 @@ def extract_sheets(folders):
     EXCEL_IMG.mkdir(parents=True, exist_ok=True)
     sheets = []
     for si, ws in enumerate(wb.worksheets):
-        if ws.title.startswith("Terminée"):  # feuille récapitulative ajoutée à la fin : pas publiée sur le site
+        if ws.title.lower().startswith("terminé"):  # feuille récapitulative ajoutée à la fin : pas publiée sur le site
             continue
         sid = "f%d" % (si + 1)
         # photos par ligne (1re image de la ligne)
@@ -239,7 +325,7 @@ def extract_sheets(folders):
             fn = f"{sid}_r{r}.{ext}"
             (EXCEL_IMG / fn).write_bytes(img._data())
             photos[r] = "assets/excel/" + fn
-        # ligne d'en-tête : 1re ligne (parmi les 6 premières) qui contient « Fournisseur » (la feuille « Devis Khatib » a un titre au-dessus)
+        # ligne d'en-tête : 1re ligne (parmi les 6 premières) qui contient « Fournisseur » (la feuille « Devis composants » a un titre au-dessus)
         hdr = 1
         for rr in range(1, 7):
             if any(isinstance(c.value, str) and c.value.strip().lower().startswith("fournisseur") for c in ws[rr]):
@@ -287,14 +373,14 @@ def extract_sheets(folders):
                     legend.append(bval)
                     continue
                 in_legend = False   # ligne d'article après la légende (ex. fournisseur ajouté à la main)
-            if hdr > 1 and filled == [1]:   # note de bas de page (feuille « Devis Khatib »)
+            if hdr > 1 and filled == [1]:   # note de bas de page (feuille « Devis composants »)
                 continue
             if filled == [col.get("supplier", 2)]:
                 current = {"id": f"{sid}-g{len(groups)+1}", "title": bval}
                 groups.append(current)
                 continue
             if current is None:
-                current = {"id": f"{sid}-g1", "title": ("Composants de borne – liste de Khatib (devis pour 20 pièces)" if "khatib" in ws.title.lower() else "Fournisseurs contactés sur Alibaba")}
+                current = {"id": f"{sid}-g1", "title": ("Composants de borne (devis pour 20 pièces)" if ws.title.lower() == "devis composants" else "Fournisseurs contactés sur Alibaba")}
                 groups.append(current)
             fill = (b.fill.fgColor.rgb or "") if b.fill and b.fill.fgColor else ""
             fill = fill if isinstance(fill, str) else ""
@@ -353,7 +439,7 @@ def extract_sheets(folders):
             it["ref"] = rmap[it["row"]]
             it["tokens"] = it["tokens"] + EXTRA_TOKENS.get(it["ref"], [])
         sheets.append({"id": sid, "title": ws.title, "groups": groups, "items": items, "legend": legend})
-    # la feuille « Devis Khatib » n'a pas de photos : on reprend celle du même fournisseur dans les autres feuilles
+    # la feuille « Devis composants » n'a pas de photos : on reprend celle du même fournisseur dans les autres feuilles
     by_sup = {}
     for sh in sheets:
         for it in sh["items"]:
@@ -361,7 +447,7 @@ def extract_sheets(folders):
             if it["photo"] and k and k not in by_sup:
                 by_sup[k] = it["photo"]
     for sh in sheets:
-        if "khatib" in sh["title"].lower():
+        if sh["title"].lower() == "devis composants":
             for it in sh["items"]:
                 if not it["photo"]:
                     it["photo"] = by_sup.get(_norm(it["supplier"])[:10], "")
@@ -369,7 +455,7 @@ def extract_sheets(folders):
 
 
 # ----------------------------------------------------------------------------
-#  Page « Demande de Khatib : TPE non bancaires »  (tableau Proforma_TPE_non_bancaires)
+#  Page « TPE non bancaires »  (tableau Proforma_TPE_non_bancaires)
 # ----------------------------------------------------------------------------
 def _norm(s):
     import unicodedata
@@ -629,7 +715,7 @@ def main():
     }
     js_dir = SITE / "assets" / "js"
     js_dir.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    payload = masquer(json.dumps(data, ensure_ascii=False, separators=(",", ":"))).encode("utf-8")
     enc = encrypt(payload, get_password("--nouveau-mot-de-passe" in sys.argv))
     (js_dir / "data.enc.js").write_text("window.SITE_ENC = " + json.dumps(enc) + ";\n", encoding="utf-8")
     old_plain = js_dir / "data.js"
